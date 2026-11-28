@@ -1,0 +1,40 @@
+{
+  "method": "n-p3o",
+  "checkpoint_sha256": "951fe3f8f26d51c0a9414eeacd69d0e8337ce3585e27e224ffd549b4aa4775fe",
+  "trace_sha256": "c0e3d61676ca823b0a42e6143b9fce81e6544b1d971f3ec80964f611a83c17f8",
+  "checkpoint_bank_shape": [
+    2,
+    56
+  ],
+  "evaluator_worlds": 1,
+  "policy_action_mode": "mean",
+  "steps": 250,
+  "both_cost_channels_and_severities_match_physical_oracle": true,
+  "positive_intervals": [
+    228,
+    0
+  ],
+  "summary": {
+    "attempts": 1,
+    "checked_terminal_transitions": {
+      "reference_exhausted": 0,
+      "contact": 0,
+      "time_out": 1
+    },
+    "contacts": 0,
+    "productive": 0,
+    "full_clip_rmse_mm": 364.01702880859375,
+    "full_episode_rmse_mm": 480.1366271972656,
+    "post_reference_rmse_mm": 489.407958984375,
+    "moving_rmse_mm": 360.4052734375,
+    "descent_rmse_mm": 412.1238708496094,
+    "endpoint_rmse_mm": 429.92718505859375,
+    "completed_impulse_windows": 0,
+    "censored_contacts": 0,
+    "complete_window_impulse_ns": {
+      "count": 0,
+      "mean": null,
+      "median": null
+    }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "physics_dt_s": 0.002,
+  "policy_dt_s": 0.02,
+  "decimation": 10,
+  "controller": {
+    "version": "variable_impedance_pd500_v1",
+    "pd_dt_s": 0.002,
+    "physics_dt_s": 0.002,
+    "policy_dt_s": 0.02,
+    "kp": [
+      256.0,
+      384.0,
+      384.0,
+      256.0,
+      192.0,
+      128.0
+    ],
+    "kd": [
+      6.4,
+      6.4,
+      6.4,
+      6.4,
+      6.4,
+      6.4
+    ],
+    "control_ids": [
+      0,
+      5,
+      1,
+      2,
+      3,
+      4
+    ],
+    "effort_limits_nm": [
+      30.0,
+      60.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0
+    ],
+    "gripper_kp": 100.0,
+    "gripper_kd": 20.0,
+    "event_window_s": 0.05,
+    "delivered_rearm_gap_s": 0.05,
+    "torque_hold": "zero_order_hold_without_native_feedback",
+    "gain_mode": "variable",
+    "mapping_family": "author_v1_exponential",
+    "C": 1.25,
+    "p_bounds": [
+      -1.0,
+      1.0
+    ]
+  },
+  "training_termination": "contact",
+  "termination": "contact",
+  "max_episode_steps": 250,
+  "reference_steps": 21,
+  "contact_window_s": 0.2,
+  "timeout_s": 5.0,
+  "joint_load_caps_nms": [
+    0.369,
+    0.246,
+    0.738,
+    0.369,
+    0.246,
+    0.0164
+  ],
+  "joint_speed_limit_rad_s": 3.1415,
+  "joint_load_window_s": 0.05,
+  "joint_load_subtract_baseline": true,
+  "checkpoint_objective_preserved": true,
+  "position_action_mapping": {
+    "version": "z1_mechanical_midpoint_v1",
+    "source": "compiled_mujoco_joint_limits",
+    "joint_names": [
+      "joint1",
+      "joint2",
+      "joint3",
+      "joint4",
+      "joint5",
+      "joint6"
+    ],
+    "joint_limits_rad": [
+      [
+        -2.61799,
+        2.61799
+      ],
+      [
+        0.0,
+        2.96706
+      ],
+      [
+        -2.87979,
+        0.0
+      ],
+      [
+        -1.51844,
+        1.51844
+      ],
+      [
+        -1.3439,
+        1.3439
+      ],
+      [
+        -2.79253,
+        2.79253
+      ]
+    ],
+    "offset_rad": [
+      0.0,
+      1.48353,
+      -1.439895,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scale_rad": [
+      2.61799,
+      1.48353,
+      1.439895,
+      1.51844,
+      1.3439,
+      2.79253
+    ],
+    "clip_rad": [
+      [
+        -2.61799,
+        2.61799
+      ],
+      [
+        0.0,
+        2.96706
+      ],
+      [
+        -2.87979,
+        0.0
+      ],
+      [
+        -1.51844,
+        1.51844
+      ],
+      [
+        -1.3439,
+        1.3439
+      ],
+      [
+        -2.79253,
+        2.79253
+      ]
+    ],
+    "raw_action_bounds": [
+      -1.0,
+      1.0
+    ],
+    "use_default_offset": false
+  }
+}

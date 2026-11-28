@@ -4,6 +4,9 @@
 records are historical evidence — never act on them without checking here first. When a doc and
 the code disagree, the checked-out code wins; fix the doc.
 
+The [U22 timed N-P3O integration](handoffs/2026-11-28-z1-u22-np3o.md) records the
+isolated live snapshot, the timed learner and its CPU qualification.
+
 ## Z1 maintenance handoff — 2 November 2026
 
 Start with the [Karolina code handoff](handoffs/2026-11-02-z1-karolina-code-handoff.md)

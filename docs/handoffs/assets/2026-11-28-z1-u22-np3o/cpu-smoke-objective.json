@@ -1,0 +1,278 @@
+{
+  "reference": "U22",
+  "reference_sha256": "7985c0fe07ba1c6d3ab567954217ef84f822fe23991bccef1dc678388a372b4d",
+  "source_frames": [
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151
+  ],
+  "source_dt_s": 0.01,
+  "timing": "fixed",
+  "arm": "preview",
+  "seed": 2026110201,
+  "preview_s": [
+    0.02,
+    0.04,
+    0.08,
+    0.16
+  ],
+  "reward_weights": {
+    "timed_head_position": 0.5,
+    "first_J50": 0.5
+  },
+  "coefficient_per_m2": 100.0,
+  "effective_cat_delta": 0.0,
+  "reference_duration_s": 0.41000000000000003,
+  "episode_steps": 250,
+  "finite_horizon": true,
+  "position_action_mapping": {
+    "version": "z1_mechanical_midpoint_v1",
+    "source": "compiled_mujoco_joint_limits",
+    "joint_names": [
+      "joint1",
+      "joint2",
+      "joint3",
+      "joint4",
+      "joint5",
+      "joint6"
+    ],
+    "joint_limits_rad": [
+      [
+        -2.61799,
+        2.61799
+      ],
+      [
+        0.0,
+        2.96706
+      ],
+      [
+        -2.87979,
+        0.0
+      ],
+      [
+        -1.51844,
+        1.51844
+      ],
+      [
+        -1.3439,
+        1.3439
+      ],
+      [
+        -2.79253,
+        2.79253
+      ]
+    ],
+    "offset_rad": [
+      0.0,
+      1.48353,
+      -1.439895,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scale_rad": [
+      2.61799,
+      1.48353,
+      1.439895,
+      1.51844,
+      1.3439,
+      2.79253
+    ],
+    "clip_rad": [
+      [
+        -2.61799,
+        2.61799
+      ],
+      [
+        0.0,
+        2.96706
+      ],
+      [
+        -2.87979,
+        0.0
+      ],
+      [
+        -1.51844,
+        1.51844
+      ],
+      [
+        -1.3439,
+        1.3439
+      ],
+      [
+        -2.79253,
+        2.79253
+      ]
+    ],
+    "raw_action_bounds": [
+      -1.0,
+      1.0
+    ],
+    "use_default_offset": false
+  },
+  "critic_payment_context": false,
+  "tracking_horizon": "through_inclusive_reference_step_regardless_of_contact",
+  "reference_steps": 21,
+  "termination": {
+    "mode": "contact",
+    "window_s": 0.2,
+    "timeout_s": 5.0,
+    "reward_after_reference": "tracking_zero_impulse_only"
+  },
+  "observation_normalization": {
+    "method": "empirical",
+    "eps": 0.01,
+    "scope": "all_except_recorded_phase",
+    "separate_actor_critic": true,
+    "update_timing": "per_environment_step"
+  },
+  "recorded_time_phase": {
+    "encoding": "clamped_scalar",
+    "period_s": 0.41000000000000003,
+    "phase_offset": 0.0,
+    "normalization_offset": -0.5,
+    "normalization_scale": 2.0,
+    "empirical_normalization": false,
+    "clock": "episode_steps_times_policy_dt",
+    "reset_phase": 0.0,
+    "source_commit": "1f915c52fcd4b95b5f5f15b759ae91bd81e9a801"
+  },
+  "impulse_reward": {
+    "shape": "exponential",
+    "delay_ms": 50,
+    "weight": 0.5,
+    "k": 1.0,
+    "reference_ns": 0.1370849907398224
+  },
+  "impulse_reference_provenance": "u22_apex_local_cpu_2ms_candidate_not_gpu_qualified",
+  "impulse_measurement": "first_50ms_onset_inclusive_physics_rate_no_depth_cutoff",
+  "impulse_payment": "once_at_first_control_boundary_at_or_after_deadline_no_extra_dt",
+  "constraint_method": "n-p3o",
+  "actor_width": 56,
+  "critic_width": 56,
+  "actor_hidden": [
+    256,
+    128,
+    64
+  ],
+  "critic_hidden": [
+    256,
+    128,
+    64
+  ],
+  "observation_corruption": {
+    "actor": true,
+    "critic": false
+  },
+  "rollout_controls": 24,
+  "action_clip": 1.0,
+  "action_order": [
+    "joint_position",
+    "joint_stiffness",
+    "strike_speed"
+  ],
+  "actions": 13,
+  "hammer_cmdp": {
+    "schema": "hammer_two_cost_lee2023_np3o_u22_v1",
+    "method": "n-p3o",
+    "reference": "arxiv:2309.15430v1_eq15_eq16_tableIII",
+    "channels": [
+      "velocity",
+      "impulse"
+    ],
+    "budgets": [
+      0.0,
+      0.0
+    ],
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "penalty_coefficients": [
+      1.0,
+      1.0
+    ],
+    "dual_update": "none",
+    "episode_sampling": "exclude_randomized_initial_ages_until_native_reset",
+    "cost_return": "gae_host_trace_native_timeout_terminal",
+    "cost_critic": {
+      "groups": {
+        "critic": 56
+      },
+      "group_order": [
+        "critic"
+      ],
+      "hidden_width": 128,
+      "hidden": "elu",
+      "output": "softplus"
+    },
+    "cost_measurement": {
+      "joints": [
+        "joint1",
+        "joint2",
+        "joint3",
+        "joint4",
+        "joint5",
+        "joint6"
+      ],
+      "peak_velocity_limit_rad_s": 3.1415,
+      "rolling_impulse_caps_nms": [
+        0.36899998784065247,
+        0.2460000067949295,
+        0.7379999756813049,
+        0.36899998784065247,
+        0.2460000067949295,
+        0.01640000008046627
+      ],
+      "physics_dt_s": 0.002,
+      "control_dt_s": 0.02,
+      "rolling_window_substeps": 25,
+      "baseline_subtracted": true
+    },
+    "policy": "separate_reward_min_cost_max_then_per_channel_mean_offset_relu",
+    "advantage_normalization": "whole_rollout_per_channel_sample_std_plus_epsilon",
+    "normalization_epsilon": 1e-08,
+    "cost_offset": "((1-gamma)*(discounted_estimate-budget)+raw_advantage_mean)/scale",
+    "cost_estimate": "fixed_native_reset_raw_observation_bank_current_critic_mean",
+    "reset_bank": "np3o_raw_reset_bank_u22_v1",
+    "missing_cost_estimate": "skip_actor_entropy_kl_fit_critics",
+    "cost_key": "cmdp_costs"
+  }
+}

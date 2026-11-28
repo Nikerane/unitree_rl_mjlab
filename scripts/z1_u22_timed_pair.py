@@ -16,6 +16,7 @@ SOURCE_DT = 0.01
 PREVIEW_S = (0.02, 0.04, 0.08, 0.16)
 TRACKING_HORIZON = "through_inclusive_reference_step_regardless_of_contact"
 LEGACY_IMPULSE_REFERENCE_NS = .1370849907398224
+TIMED_METHODS = ("ppo", "n-p3o")
 
 
 def configure_tracking_controller(cfg, *, gain_mode):
@@ -33,6 +34,24 @@ def critic_payment_inputs(observation, *, enabled):
     historical checkpoints still receive all47 columns, new networks only43.
     """
     return observation if enabled else observation[:, :43]
+
+
+def select_timed_method(requested, checkpoint=None):
+    """New runs select a learner explicitly; evaluation honors saved identity."""
+    if requested is not None and requested not in TIMED_METHODS:
+        raise ValueError("Unknown timed policy method")
+    if checkpoint is None:
+        return requested or "ppo"
+    objective = (checkpoint.get("infos") or {}).get("optimized_objective")
+    if not isinstance(objective, dict):
+        raise ValueError("Checkpoint lacks its timed tracking objective")
+    saved = objective.get("constraint_method", "ppo")
+    if (saved not in TIMED_METHODS or
+            (saved == "n-p3o") != ("hammer_cmdp" in checkpoint)):
+        raise ValueError("Timed checkpoint constraint method and learner state differ")
+    if requested is not None and saved != requested:
+        raise ValueError("The timed policy method must match the evaluated checkpoint")
+    return saved
 
 
 def reference_errors(points, frame, nail, head):
@@ -168,7 +187,7 @@ def main():
     from rsl_rl.modules import EmpiricalNormalization
     from scripts.z1_safety_factorial import build_config
     from src.tasks.hammer.config.z1.position_action_mapping import (
-        MAPPING_VERSIONS, METADATA_KEY, configure_position_action_mapping,
+        MAPPING_VERSIONS, MECHANICAL, METADATA_KEY, configure_position_action_mapping,
         live_position_action_mapping, select_position_action_mapping,
     )
     from src.tasks.hammer.mdp.human_reference import reference_spec
@@ -194,6 +213,8 @@ def main():
     parser.add_argument("--worlds", type=int, default=1024)
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--evaluate", type=Path)
+    parser.add_argument("--method", choices=TIMED_METHODS,
+                        help="New training defaults to PPO; evaluation follows checkpoint metadata")
     parser.add_argument("--position-action-mapping", choices=MAPPING_VERSIONS,
                         help="New training defaults to the mechanical map; evaluation follows checkpoint metadata")
     parser.add_argument("--termination", choices=("contact", "reference"), default=None,
@@ -240,8 +261,12 @@ def main():
     normalization = dict(method="empirical", eps=1e-2, scope="all_coordinates",
                          separate_actor_critic=True, update_timing="per_environment_step")
     # Historical evaluations retain their original observation preprocessing.
+    saved = torch.load(args.evaluate, map_location="cpu", weights_only=False) if args.evaluate else None
+    try:
+        method = select_timed_method(args.method, saved)
+    except ValueError as error:
+        parser.error(str(error))
     if args.evaluate:
-        saved = torch.load(args.evaluate, map_location="cpu", weights_only=False)
         saved_objective = saved["infos"]["optimized_objective"]
         if saved_objective.get("study") != study:
             parser.error("checkpoint study cohort does not match the selected CLI study")
@@ -283,6 +308,9 @@ def main():
     except ValueError as error:
         parser.error(str(error))
     termination = args.termination or training_termination
+    if method == "n-p3o" and (
+            args.reference != "U22" or termination != "contact" or mapping_version != MECHANICAL):
+        parser.error("Timed N-P3O requires the U22 contact horizon and mechanical position actions")
     if impulse_config is not None and termination != "contact":
         parser.error("Impulse experiment requires contact+200ms termination")
     if phase_enabled:
@@ -440,8 +468,15 @@ def main():
     # Retain exploration/CaT bookkeeping, without the 038 normalization freeze,
     # startup priming or deferred updates. Stock PPO updates after every step.
     agent["algorithm"]["class_name"] = RewardExplorationPPO
+    runner_type = MjlabOnPolicyRunner
+    if method == "n-p3o":
+        from scripts.z1_u22_np3o_runner import TimedNP3O, TimedNP3ORunner
+        from src.tasks.hammer.rl.cmdp import COST_KEY, SEVERITY_KEY
+
+        agent["algorithm"].update(class_name=TimedNP3O, cmdp_method=method)
+        runner_type = TimedNP3ORunner
     # Networks, optimizer and storage all see the complete observations at birth.
-    runner = MjlabOnPolicyRunner(wrapped, agent, str(args.output), device)
+    runner = runner_type(wrapped, agent, str(args.output), device)
     # Canonical networks are initialization templates only. Copy into the final
     # layers, leaving all preview and extra critic-context columns at zero.
     seed = cfg.agent.seed
@@ -523,8 +558,6 @@ def main():
             reward_weights={"timed_head_position": .5}, coefficient_per_m2=100., effective_cat_delta=0.,
             finite_horizon=True, termination=dict(mode="contact", window_s=.2, timeout_s=5., reward_after_reference="zero"),
             position_action_mapping=position_mapping.metadata())
-        if saved_objective is not None and (saved_objective != objective or saved_timing != execution_timing):
-            raise ValueError("Checkpoint training objective differs from the approved study")
     else:
         objective = dict(reference=args.reference, reference_sha256=path["data_sha256"], source_frames=frames,
                          source_dt_s=SOURCE_DT, timing="fixed", arm=args.arm, seed=cfg.agent.seed,
@@ -571,6 +604,26 @@ def main():
         objective["reward_weights"]["first_J50"] = impulse_config["weight"]
         objective["impulse_measurement"] = "first_50ms_onset_inclusive_physics_rate_no_depth_cutoff"
         objective["impulse_payment"] = "once_at_first_control_boundary_at_or_after_deadline_no_extra_dt"
+    if method == "n-p3o":
+        objective.update(
+            constraint_method=method,
+            actor_width=TrackingActor.observation_width,
+            critic_width=TrackingCritic.observation_width,
+            actor_hidden=list(agent["actor"]["hidden_dims"]),
+            critic_hidden=list(agent["critic"]["hidden_dims"]),
+            observation_corruption={
+                group: env.cfg.observations[group].enable_corruption for group in ("actor", "critic")
+            },
+            rollout_controls=cfg.agent.num_steps_per_env,
+            action_clip=cfg.agent.clip_actions,
+            action_order=list(env.action_manager.active_terms),
+            actions=wrapped.num_actions,
+            hammer_cmdp=runner.alg.contract(),
+        )
+        runner.bind_checkpoint_metadata(objective, execution_timing, training_run if study else None)
+    if study and saved_objective is not None and (
+            saved_objective != objective or saved_timing != execution_timing):
+        raise ValueError("Checkpoint training objective differs from the approved study")
     captured = {}
     terminal_counts = {"contact": 0, "reference_exhausted": 0, "time_out": 0}
     reset_idx = env._reset_idx
@@ -663,6 +716,9 @@ def main():
             )
             if study:
                 captured.update(effort_saturation_count=saturation.clone(), torque_peak_nm=torque_peak.clone())
+            if method == "n-p3o":
+                captured[COST_KEY] = env.extras[COST_KEY].clone()
+                captured[SEVERITY_KEY] = env.extras[SEVERITY_KEY].clone()
         return result
 
     def verify_pre_reset(ids):
@@ -847,11 +903,13 @@ def main():
         (args.output / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False))
         return
 
-    save = runner.save
-    runner.save = lambda filename, infos=None: save(filename, {
-        **(infos or {}), "optimized_objective": objective, "execution_timing": execution_timing,
-        **({"training_run": training_run} if study else {})})
+    if method == "ppo":
+        save = runner.save
+        runner.save = lambda filename, infos=None: save(filename, {
+            **(infos or {}), "optimized_objective": objective, "execution_timing": execution_timing,
+            **({"training_run": training_run} if study else {})})
     process = runner.alg.process_env_step
+    counts_by_channel = torch.zeros(2, dtype=torch.long, device=device) if method == "n-p3o" else None
 
     def check_reward(obs, reward, dones, extras):
         index = runner.alg.storage.step
@@ -864,12 +922,24 @@ def main():
         assert not runner.alg.storage.soft_dones[index].any()
         torch.testing.assert_close(runner.alg.storage.rewards[index].reshape(-1), expected)
         torch.testing.assert_close(runner.alg.storage.dones[index].reshape(-1).bool(), dones.reshape(-1).bool())
+        if counts_by_channel is not None:
+            torch.testing.assert_close(runner.alg.costs[index], extras[COST_KEY])
+            torch.testing.assert_close(runner.alg.severities[index], extras[SEVERITY_KEY])
+            counts_by_channel.add_(runner.alg.costs[index].sum(0).long())
 
     runner.alg.process_env_step = check_reward
     runner.learn(updates)
     final = args.output / f"model_{updates - 1}.pt"
     info = runner.load(str(final), load_cfg={"actor": True, "critic": True}, strict=True)
     assert info["optimized_objective"] == objective
+    if counts_by_channel is not None:
+        (args.output / "timed-np3o-integration.json").write_text(json.dumps(dict(
+            completed_updates=updates, simulated_transitions=env.common_step_counter * args.worlds,
+            velocity_positive=int(counts_by_channel[0]), impulse_positive=int(counts_by_channel[1]),
+            reset_bank_sha256=runner.alg.np3o_reset_bank["sha256"],
+            reset_bank_count=runner.alg.np3o_reset_bank["count"],
+            checkpoint_inference_reload=True,
+        ), indent=2))
     if study:
         # Restore the native hook after the final storage check, so controller metadata
         # can verify the executable reset path and physical arrays a second time.

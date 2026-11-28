@@ -18,6 +18,8 @@ details; they are not attributed to the paper or to stock RSL-RL.
 import torch
 from torch import nn
 
+from src.tasks.hammer.rl.np3o import np3o_surrogate
+
 
 def standardize_cost_advantages(cost_advantages):
     """Center and sample-standardize each cost over the complete rollout."""
@@ -45,6 +47,7 @@ class PaperLagrangianUpdate:
     def update_paper(self):
         st = self.storage
         reward_advantages = st.advantages
+        actor_enabled = self.cmdp_method != "n-p3o" or self.cost_offset is not None
         channels = self.multipliers.numel()
         st.advantages = torch.cat(
             (reward_advantages, self.cost_advantages, self.cost_targets), dim=-1
@@ -63,7 +66,7 @@ class PaperLagrangianUpdate:
                 entropy = self.actor.output_entropy
 
                 # Unchanged single-device RSL-RL adaptive KL convention.
-                if self.desired_kl is not None and self.schedule == "adaptive":
+                if actor_enabled and self.desired_kl is not None and self.schedule == "adaptive":
                     with torch.inference_mode():
                         kl_mean = self.actor.get_kl_divergence(
                             batch.old_distribution_params, distribution_params
@@ -76,7 +79,15 @@ class PaperLagrangianUpdate:
                             group["lr"] = self.learning_rate
 
                 ratio = torch.exp(log_prob - batch.old_actions_log_prob.squeeze(-1))
-                if self.cmdp_method == "cat":
+                if not actor_enabled:
+                    # Missing J is not J=0. Fit critics without actor/entropy gradients;
+                    # Adam must see None gradients to avoid moving on stored momentum.
+                    surrogate_loss = values.new_zeros(())
+                elif self.cmdp_method == "n-p3o":
+                    surrogate_loss = np3o_surrogate(
+                        ratio, reward_adv, cost_adv, self.cost_offset, self.clip_param
+                    )
+                elif self.cmdp_method == "cat":
                     # Preserve stock RSL-RL's operations as well as its equation.
                     surrogate = -torch.squeeze(reward_adv) * ratio
                     surrogate_clipped = -torch.squeeze(reward_adv) * torch.clamp(
@@ -92,8 +103,11 @@ class PaperLagrangianUpdate:
                     value_clipped = batch.values + (values - batch.values).clamp(-self.clip_param, self.clip_param)
                     value_losses = torch.maximum(value_losses, (value_clipped - batch.returns).square())
                 value_loss = value_losses.mean()
-                loss = surrogate_loss + self.value_loss_coef * value_loss - self.entropy_coef * entropy.mean()
-                self.optimizer.zero_grad()
+                if actor_enabled:
+                    loss = surrogate_loss + self.value_loss_coef * value_loss - self.entropy_coef * entropy.mean()
+                else:
+                    loss = self.value_loss_coef * value_loss
+                self.optimizer.zero_grad(set_to_none=True)
                 loss.backward()
                 nn.utils.clip_grad_norm_(self.actor.parameters(), self.max_grad_norm)
                 nn.utils.clip_grad_norm_(self.critic.parameters(), self.max_grad_norm)

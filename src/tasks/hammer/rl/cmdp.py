@@ -1,8 +1,9 @@
-"""Z1 integration for PPO-Lagrangian following Lee et al. (2309.15430).
+"""Z1 integration for PPO-Lagrangian and N-P3O following Lee et al. (2309.15430).
 
-Task measurements/runner integration are local. The paper defines the separate
-clipped surrogates, normalized advantages and Adam/Softplus dual. Unreported
-details are disclosed in docs/research/2026-11-11-z1-ppo-lagrangian-reference-audit.md.
+Task measurements/runner integration are local. PPO-Lagrangian retains its
+Adam/Softplus dual; N-P3O uses fixed penalties and per-channel violation hinges.
+The Z1 implementation follows Eq. 15–16 and Table III for N-P3O. The reset-bank
+estimate, finite-episode cost GAE, and minibatch hinges are local choices.
 """
 from copy import deepcopy
 import math
@@ -12,13 +13,16 @@ from torch import nn
 
 from src.tasks.hammer.rl.cat_ppo import CatPPO
 from src.tasks.hammer.rl.paper_lagrangian_update import PaperLagrangianUpdate, standardize_cost_advantages
+from src.tasks.hammer.rl.np3o import NORMALIZATION_EPS, normalized_cost_advantages, cost_violation_offset
+from src.tasks.hammer.rl.np3o_reset_bank import BANK_SCHEMA, seal_bank, validate_bank
 from src.tasks.hammer.mdp.impulse_bound import _ENV_SUBSTEP_IMPULSE_ATTR
 
 CHANNELS = ("velocity", "impulse")
 COST_KEY = "cmdp_costs"
 SEVERITY_KEY = "cmdp_severity"
 LIMIT = 3.1415
-METHODS = ("cat", "ppo-lagrangian")
+METHODS = ("cat", "ppo-lagrangian", "n-p3o")
+NP3O_SCHEMA = "hammer_two_cost_lee2023_np3o_u22_v1"
 
 
 def binary_costs(peak, impulse, caps):
@@ -57,6 +61,18 @@ def install_costs(env, method):
         env.extras[COST_KEY] = costs.detach().clone()
         env.extras[SEVERITY_KEY] = severity.detach().clone()
     hook._cmdp_collect = collect
+    if method == "n-p3o":
+        caps = hook._imp_limit.flatten()
+        if caps.numel() != 6 or not torch.isfinite(caps).all() or (caps <= 0).any():
+            raise ValueError("N-P3O requires six finite positive production impulse caps")
+        robot = env.scene[hook._robot_cfg.name]
+        ids = hook._normalized_joint_ids(tracker._joint_ids, robot.data.joint_pos.shape[1])
+        return dict(joints=[robot.joint_names[i] for i in ids],
+                    peak_velocity_limit_rad_s=hook._limit,
+                    rolling_impulse_caps_nms=caps.detach().cpu().tolist(),
+                    physics_dt_s=env.physics_dt, control_dt_s=env.step_dt,
+                    rolling_window_substeps=acc._window, baseline_subtracted=True)
+    return None
 
 
 def cost_gae(costs, dones, values, last_value, gamma, lam):
@@ -125,7 +141,7 @@ class EpisodeCosts:
     def finish_rollout(self, last_value):
         completed = torch.cat(self.completed) if self.completed else self.prefix[:0]
         self.completed.clear()
-        # Fresh diagnostic for unfinished episodes; NEVER a dual update sample.
+        # Legacy overlap-weighted diagnostic only; N-P3O replaces it with its reset-bank estimate.
         active = (self.discount[:, 0] < 1) & self.eligible
         ongoing = self.prefix[active] + self.discount[active] * last_value[active].clamp_min(0)
         estimates = torch.cat((completed, ongoing))
@@ -143,9 +159,30 @@ def validate_model_state(model, state, strict):
             raise ValueError(f"invalid checkpoint model tensor {key}")
 
 
-def method_contract(method, gamma, dual_lr=.001, gae_lambda=.95):
+def method_contract(method, gamma, dual_lr=.001, gae_lambda=.95, *,
+                    critic_layout=None, measurement=None):
     if method not in METHODS:
         raise ValueError("unknown two-cost CMDP method")
+    if method == "n-p3o":
+        if not critic_layout:
+            raise ValueError("N-P3O requires the live critic observation layout")
+        return dict(schema=NP3O_SCHEMA, method=method,
+                    reference="arxiv:2309.15430v1_eq15_eq16_tableIII",
+                    channels=list(CHANNELS), budgets=[0., 0.], gamma=gamma, gae_lambda=gae_lambda,
+                    penalty_coefficients=[1., 1.], dual_update="none",
+                    episode_sampling="exclude_randomized_initial_ages_until_native_reset",
+                    cost_return="gae_host_trace_native_timeout_terminal",
+                    cost_critic=dict(groups=critic_layout, group_order=list(critic_layout),
+                                     hidden_width=128, hidden="elu", output="softplus"),
+                    cost_measurement=deepcopy(measurement),
+                    policy="separate_reward_min_cost_max_then_per_channel_mean_offset_relu",
+                    advantage_normalization="whole_rollout_per_channel_sample_std_plus_epsilon",
+                    normalization_epsilon=NORMALIZATION_EPS,
+                    cost_offset="((1-gamma)*(discounted_estimate-budget)+raw_advantage_mean)/scale",
+                    cost_estimate="fixed_native_reset_raw_observation_bank_current_critic_mean",
+                    reset_bank=BANK_SCHEMA,
+                    missing_cost_estimate="skip_actor_entropy_kl_fit_critics",
+                    cost_key=COST_KEY)
     return dict(schema="hammer_two_cost_lee2023_v3", method=method,
                 reference="arxiv:2309.15430v1_eq10_eq11_appendix",
                 channels=list(CHANNELS), budgets=[0., 0.], gamma=gamma, gae_lambda=gae_lambda,
@@ -168,8 +205,7 @@ class HammerCMDPPPO(PaperLagrangianUpdate, CatPPO):
                 or self.critic.is_recurrent or self.normalize_advantage_per_mini_batch):
             raise ValueError("CMDP supports single-device feedforward PPO without extensions")
         self.cmdp_method, self.dual_lr = cmdp_method, dual_lr
-        # No terrain encoder is needed for Z1. Appendix TableVII's cost hidden
-        # layer is128; preserve the existing47-input observation/normalizer.
+        # Use Lee's hidden width and the live task's critic inputs and preprocessing.
         # Default Linear initialization is an explicitly unreported completion.
         devices = [torch.device(self.device)] if torch.device(self.device).type == "cuda" else []
         with torch.random.fork_rng(devices=devices):
@@ -180,10 +216,14 @@ class HammerCMDPPPO(PaperLagrangianUpdate, CatPPO):
         self.cost_optimizer = torch.optim.Adam(self.cost_critics.parameters(), lr=self.learning_rate)
         self.dual = DualMultipliers(self.device, lr=dual_lr)
         self._inference_only = False
+        self.np3o_reset_bank = None
+        self._np3o_measurement = None
         self.reset_cost_collection()
 
     @property
     def multipliers(self):
+        if self.cmdp_method == "n-p3o":
+            return torch.ones_like(self.dual.raw)  # Table III: fixed kappa=1, no dual update.
         return self.dual.multipliers
 
     def reset_cost_collection(self):
@@ -192,11 +232,37 @@ class HammerCMDPPPO(PaperLagrangianUpdate, CatPPO):
         self.cost_values = torch.zeros_like(self.costs)
         self.severities = torch.zeros_like(self.costs)
         self.episodes = EpisodeCosts(st.num_envs, self.device)
+        self.cost_estimate_count = 0
+        self.cost_offset = None
+
+    def capture_reset_bank(self, obs, episode_ages):
+        """Capture once, after final native reset and before synthetic ages/actions."""
+        if self.cmdp_method != "n-p3o" or self.np3o_reset_bank is not None:
+            return
+        if (self.storage.step or episode_ages.shape != (self.storage.num_envs,)
+                or episode_ages.count_nonzero()):
+            raise ValueError("N-P3O reset bank requires genuine age-zero observations")
+        self.np3o_reset_bank = seal_bank(
+            obs, self.cost_critics[0], self.storage.num_envs, layout=self._critic_layout()
+        )
+
+    def _critic_layout(self):
+        return {name: self.storage.observations[name].shape[-1]
+                for name in self.cost_critics[0].obs_groups}
+
+    def reset_bank_estimate(self):
+        if self.np3o_reset_bank is None:
+            return self.costs.new_zeros(2), 0
+        with torch.no_grad():
+            values = self.values_cost(self.np3o_reset_bank["observations"])
+            if not torch.isfinite(values).all() or (values < 0).any():
+                raise ValueError("invalid N-P3O reset-bank cost predictions")
+            return values.mean(0).detach(), len(values)
 
     @staticmethod
     def construct_algorithm(obs, env, cfg, device):
         alg = CatPPO.construct_algorithm(obs, env, cfg, device)
-        install_costs(env.unwrapped, alg.cmdp_method)
+        alg._np3o_measurement = install_costs(env.unwrapped, alg.cmdp_method)
         env.unwrapped.metrics_manager.cfg["cat_soft"].func._cmdp_contract = alg.contract()
         alg.hook = env.unwrapped.metrics_manager.cfg["cat_soft"].func
         alg.reset_cost_collection()  # CatPPO replaced stock storage in its factory.
@@ -233,8 +299,16 @@ class HammerCMDPPPO(PaperLagrangianUpdate, CatPPO):
             last = self.values_cost(obs)
             self.cost_targets, raw_cost_advantages = cost_gae(
                 self.costs, self.storage.dones, self.cost_values, last, self.gamma, self.lam)
-            self.cost_advantages = standardize_cost_advantages(raw_cost_advantages)
             self.completed_costs, self.cost_estimate = self.episodes.finish_rollout(last)
+            if self.cmdp_method == "n-p3o":
+                self.cost_estimate, self.cost_estimate_count = self.reset_bank_estimate()
+                self.cost_advantages, self.cost_advantage_mean, self.cost_advantage_scale = (
+                    normalized_cost_advantages(raw_cost_advantages))
+                self.cost_offset = (cost_violation_offset(
+                    self.cost_estimate, self.cost_advantage_mean, self.cost_advantage_scale, self.gamma)
+                    if self.cost_estimate_count else None)
+            else:
+                self.cost_advantages = standardize_cost_advantages(raw_cost_advantages)
 
     def update(self):
         if self._inference_only:
@@ -243,6 +317,15 @@ class HammerCMDPPPO(PaperLagrangianUpdate, CatPPO):
             self.dual.update(self.completed_costs)
         metrics = self.update_paper()
         metrics["cmdp_completed_episodes"] = float(len(self.completed_costs))
+        if self.cmdp_method == "n-p3o":
+            metrics["np3o_cost_estimate_count"] = self.cost_estimate_count
+            metrics["np3o_actor_skipped"] = float(self.cost_offset is None)
+            for i, name in enumerate(CHANNELS):
+                metrics[f"np3o_{name}_advantage_mean"] = self.cost_advantage_mean[i].item()
+                metrics[f"np3o_{name}_advantage_scale"] = self.cost_advantage_scale[i].item()
+                # Missing offsets are omitted, never logged as a valid zero estimate.
+                if self.cost_offset is not None:
+                    metrics[f"np3o_{name}_offset"] = self.cost_offset[i].item()
         metrics["cmdp_excluded_partial_episodes"] = self.episodes.excluded.item()
         self.episodes.excluded.zero_()
         for i, name in enumerate(CHANNELS):
@@ -254,6 +337,10 @@ class HammerCMDPPPO(PaperLagrangianUpdate, CatPPO):
         return metrics
 
     def contract(self):
+        if self.cmdp_method == "n-p3o":
+            return method_contract(self.cmdp_method, self.gamma, self.dual_lr, self.lam,
+                                   critic_layout=self._critic_layout(),
+                                   measurement=self._np3o_measurement)
         return method_contract(self.cmdp_method, self.gamma, self.dual_lr, self.lam)
 
     def train_mode(self):
@@ -274,16 +361,28 @@ class HammerCMDPPPO(PaperLagrangianUpdate, CatPPO):
     def save(self):
         if self._inference_only:
             raise ValueError("actor-only checkpoint load cannot save a training checkpoint")
-        return dict(super().save(), hammer_cmdp=dict(contract=self.contract(),
+        if self.cmdp_method == "n-p3o" and self.np3o_reset_bank is None:
+            raise ValueError("cannot save N-P3O before capturing the native reset bank")
+        result = dict(super().save(), hammer_cmdp=dict(contract=self.contract(),
                     critics=self.cost_critics.state_dict(), optimizer=self.cost_optimizer.state_dict(),
                     dual_raw=self.dual.raw.detach().clone(), dual_optimizer=self.dual.optimizer.state_dict(),
                     learning_rate=self.learning_rate,
                     cat_normalizers=self.cat_normalizers()))
+        if self.cmdp_method == "n-p3o":
+            result["hammer_cmdp"]["reset_bank"] = deepcopy(self.np3o_reset_bank)
+        return result
 
     def load(self, loaded_dict, load_cfg, strict):
         state = loaded_dict.get("hammer_cmdp")
         if state is None or state.get("contract") != self.contract():
             raise ValueError("checkpoint two-cost CMDP method/contract differs")
+        if self.cmdp_method == "n-p3o":
+            if not strict:
+                raise ValueError("N-P3O checkpoint loading requires strict=True")
+            bank = validate_bank(state.get("reset_bank"), self.cost_critics[0], self.device,
+                                 layout=self._critic_layout())
+            if state["dual_optimizer"]["state"]:
+                raise ValueError("N-P3O uses fixed penalties and must have empty dual optimizer state")
         dual_raw = state["dual_raw"]
         if dual_raw.shape != (2,) or dual_raw.dtype != self.dual.raw.dtype or not torch.isfinite(dual_raw).all():
             raise ValueError("invalid CMDP dual raw parameters")
@@ -360,6 +459,8 @@ class HammerCMDPPPO(PaperLagrangianUpdate, CatPPO):
                 hook._imp_seeded = normalizers["seeded"].to(self.device).clone()
         # Runner checkpoints do not restore physical simulator state. A new native
         # reset starts fresh episode prefixes; NEVER join a saved partial episode.
+        if self.cmdp_method == "n-p3o":
+            self.np3o_reset_bank = bank
         self.storage.clear()
         self.transition.clear()
         self.reset_cost_collection()

@@ -541,6 +541,21 @@ class CatSoftHook(ManagerTermBase):
       if counter != self._pressure_last_counter + 1:
         raise ValueError("velocity pressure clock skipped/repeated a transition; restore its state")
       ceiling = self._velocity_pressure.at(counter - 1)
+    if getattr(self, "_cmdp_method", None) == "n-p3o":
+      self._cmdp_collect()
+      # Keep physical margins available to U22 telemetry and disable CaT pressure.
+      accumulator = getattr(env, _ENV_SUBSTEP_IMPULSE_ATTR)
+      self._last_impulse = accumulator.impulse.detach().clone()
+      for name, margin in (
+        ("joint_velocity_excess", self._vel_margin(env)),
+        ("joint_impulse_excess", joint_impulse_excess(env, limit=self._imp_limit)),
+      ):
+        self._cat.raw_constraints[name] = margin
+        self._cat.probs[name] = torch.zeros_like(margin)
+      delta = torch.zeros(env.num_envs, device=env.device)
+      env.extras[CAT_DELTA_KEY] = delta
+      env.extras[CAT_R_POS_KEY] = self._compute_r_pos(env)
+      return delta
     if self._use_vel:
       c = self._vel_margin(env)                     # (B, J), control-rate or 500 Hz substep peak
       self._cat.add("joint_velocity_excess", c, max_p=ceiling)

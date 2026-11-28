@@ -7,7 +7,10 @@ from dataclasses import asdict, dataclass
 
 from mjlab.rl.config import RslRlPpoAlgorithmCfg
 from scripts.z1_reward_training037 import build_train_config
-from src.tasks.hammer.rl.cmdp import METHODS, method_contract
+from src.tasks.hammer.rl.cmdp import method_contract
+
+
+METHODS = ("cat", "ppo-lagrangian")
 
 
 @dataclass
@@ -18,7 +21,7 @@ class CMDPConfig(RslRlPpoAlgorithmCfg):
 
 def configure_agent(agent, method):
     if method not in METHODS:
-        raise ValueError("select cat or ppo-lagrangian; N-P3O is deferred")
+        raise ValueError("select cat or ppo-lagrangian for the reward037 launcher")
     values = asdict(agent.algorithm)
     values.pop("cmdp_method", None)
     values.pop("dual_lr", None)
