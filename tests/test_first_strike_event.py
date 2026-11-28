@@ -66,6 +66,7 @@ def _tracker(
   progress_eps: float = 5e-4,
   quality_instrumentation: bool = True,
   physics_dt: float = DT,
+  finalize_on_depth: bool = True,
 ):
   robot = SimpleNamespace(data=SimpleNamespace(site_pos_w=torch.zeros(batch, 1, 3)))
   nail = SimpleNamespace(
@@ -114,6 +115,7 @@ def _tracker(
       "axis": (0.0, 0.0, -1.0),
       "window_substeps": window,
       "progress_eps": progress_eps,
+      "finalize_on_depth": finalize_on_depth,
     }
   )
   if quality_instrumentation:
@@ -160,6 +162,23 @@ def _tracker(
     return tracker(env)
 
   return tracker, step
+
+
+def test_fixed_window_keeps_impulse_after_depth_reference_and_pays_once():
+  from src.tasks.hammer.mdp.rewards import FirstStrikeDeliveredRewardTerm
+
+  tracker, step = _tracker(window=25, finalize_on_depth=False)
+  _arm(step, depth=(0., 0.))
+  reward_env = SimpleNamespace(num_envs=1, device='cpu', _hammer_first_strike=tracker)
+  reward = FirstStrikeDeliveredRewardTerm(SimpleNamespace(), reward_env)
+  for tick in range(25):
+    step(head_z=.09, depth=.031, contact_on=True, downward_force=10.)
+    assert bool(tracker.finalized[0]) == (tick == 24)
+    payout = reward(reward_env, i_ref=1., saturate=False)
+    assert payout.item() == pytest.approx(.5 if tick == 24 else 0.)
+  step(head_z=.09, depth=.031, contact_on=True, downward_force=100.)
+  assert tracker.delivered.item() == pytest.approx(.5)
+  assert reward(reward_env, i_ref=1., saturate=False).item() == 0.
 
 
 def _arm(step, *, head_z=(0.100, 0.096), depth=(0.001, 0.002)) -> None:

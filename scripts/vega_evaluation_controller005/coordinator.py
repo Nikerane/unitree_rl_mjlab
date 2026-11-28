@@ -13,6 +13,7 @@ import time
 
 from journal import Hold, Journal, acquire_new_lease, decode, exclusive_json, read_chain, read_file, sync_directory
 from scheduler import INDICES, TERMINAL, Unknown, IssuePermit
+import captures
 
 ISSUE_SECONDS=3630
 ACTIVE_SECONDS=1530
@@ -162,11 +163,19 @@ class Owner:
         self.guardian=ResourceGuardian(adapter,stop,self.transaction,self.context)
         try:
             self.journal=Journal(self.root/'journal.jsonl')
-            self.journal.append({'kind':'ACTIVATE','context':runtime.context,'controller':controller,
+            self.journal.append({'kind':'ACTIVATE','context':runtime.context,'controller_capture':self.capture(controller),
                                  'requested_resources':{'seconds':28800,'cpus':1,'memory_mib':2048}})
         except BaseException:
             self.guardian.close(); raise
+    def capture(self,value):
+        index=self.transaction['descriptor']['index'] if self.transaction else None
+        root=Path(self.context['log_root'])/('slot%02d'%index) if index is not None else self.root
+        name='scheduler-%06d.json'%(self.journal.sequence+1)
+        return captures.publish(root,name,value,slot=index is not None)
     def record(self,kind,**data):
+        if kind in ('SUBMIT_RESULT','CANCEL_RESULT','RPC_UNKNOWN'):
+            data={'capture':self.capture(data)}
+
         self.guardian.publish(self.transaction,self.context)
         return self.journal.append(dict(data,kind=kind),emergency=self.halt is not None)
     def close(self): self.guardian.close()
@@ -224,8 +233,8 @@ class Owner:
         if observation['terminal'] is not (state in TERMINAL): raise Hold('contradictory terminal observation')
         self.lifecycle='TERMINAL' if observation['terminal'] else 'ACTIVE'
         self.identity=identity
-        self.record('CONTROLLER_OBSERVATION',controller=controller)
-        self.record('OBSERVATION',observation=observation)
+        capture=self.capture(dict(controller=controller,observation=observation))
+        self.record('OBSERVATION',index=self.submission['index'],capture=capture,state=state,terminal=observation['terminal'])
         state=observation['state']
         if state=='PENDING':
             if self.pending_started is None: self.pending_started=self.clock()
@@ -312,7 +321,7 @@ class Owner:
         self.pending_started=self.clock()
         self.record('SUBMIT_INTENT',phase=phase,index=index,name=name,log=str(log),reservation=reference)
         self.live(fresh=True)  # Observe again after durable intent, before issue.
-        if self.halt: raise Hold(self.halt)
+        if self.halt or self.deadline-self.clock()<ISSUE_SECONDS: raise Hold(self.halt or 'issue lifetime below3630')
         # Once intent exists, ANY ambiguous result consumes this slot forever.
         permit=IssuePermit(self.stop,time.monotonic()+2)
         self.submission=self.wait(lambda:self.scheduler.submit(phase,index,name,str(log),permit=permit),10.5,allow_halt=True)

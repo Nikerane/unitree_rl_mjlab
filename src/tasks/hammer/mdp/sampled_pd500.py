@@ -1,4 +1,4 @@
-"""Opt-in sampled joint impedance: 500 Hz torque hold, 4 kHz physics, 50 Hz policy."""
+"""Opt-in sampled impedance: 500 Hz PD, qualified physics cadence, 50 Hz policy."""
 from __future__ import annotations
 
 from numbers import Real
@@ -22,16 +22,19 @@ def _check_gain_mode(gain_mode):
         raise ValueError(f"gain_mode must be 'fixed' or 'variable', got {gain_mode!r}")
 
 
-def configure_sampled_pd500(cfg, *, gain_mode="fixed") -> None:
+def configure_sampled_pd500(cfg, *, gain_mode="fixed", physics_dt_s=PHYSICS_DT_S) -> None:
     _check_gain_mode(gain_mode)
+    if physics_dt_s not in (.00025, .002):
+        raise ValueError("sampled PD requires .00025 or .002 second physics")
     if tuple(cfg.actions) != ("joint_position", "joint_stiffness", "strike_speed"):
         raise ValueError("sampled PD pilot requires the impact-speed action interface")
-    cfg.sim.mujoco.timestep = .00025
-    cfg.decimation = 80
-    cfg.metrics["first_strike"].params["window_substeps"] = 200
-    cfg.metrics["substep_impulse"].params["event_window_substeps"] = 200
+    cfg.sim.mujoco.timestep = physics_dt_s
+    cfg.decimation = round(.02 / physics_dt_s)
+    window_substeps = round(.05 / physics_dt_s)
+    cfg.metrics["first_strike"].params["window_substeps"] = window_substeps
+    cfg.metrics["substep_impulse"].params["event_window_substeps"] = window_substeps
     cfg.metrics["substep_delivered"].params.update(
-        event_window_substeps=200, rearm_gap_substeps=200)
+        event_window_substeps=window_substeps, rearm_gap_substeps=window_substeps)
 
 
 class SampledPD500:
@@ -46,9 +49,13 @@ class SampledPD500:
             raise ValueError("startup_ramp_s requires variable sampled impedance")
         self.gain_mode = gain_mode
         self.startup_ramp_s = float(startup_ramp_s)
-        self._startup_ramp_substeps = round(self.startup_ramp_s / PHYSICS_DT_S)
-        if env.cfg.sim.mujoco.timestep != .00025 or env.cfg.decimation != 80:
-            raise ValueError("sampled PD pilot requires .00025 physics / decimation 80")
+        self.physics_dt_s = env.cfg.sim.mujoco.timestep
+        if (self.physics_dt_s not in (.00025, .002)
+                or env.cfg.decimation != round(.02 / self.physics_dt_s)):
+            raise ValueError("sampled PD requires qualified physics and a 20ms policy interval")
+        self._pd_substeps = round(.002 / self.physics_dt_s)
+        self._window_substeps = round(.05 / self.physics_dt_s)
+        self._startup_ramp_substeps = round(self.startup_ramp_s / self.physics_dt_s)
         self.env = env
         self.sim = env.sim
         model = self.sim.mj_model
@@ -150,8 +157,8 @@ class SampledPD500:
                    ("substep_delivered", "event_window_substeps", "_hammer_substep_delivered", "_window"),
                    ("substep_delivered", "rearm_gap_substeps", "_hammer_substep_delivered", "_rearm_gap"))
         for term, param, attr, field in windows:
-            if (self.env.cfg.metrics[term].params[param] != 200
-                    or getattr(getattr(self.env, attr), field) != 200):
+            if (self.env.cfg.metrics[term].params[param] != self._window_substeps
+                    or getattr(getattr(self.env, attr), field) != self._window_substeps):
                 raise ValueError("sampled controller requires 50ms event windows")
 
     def fixed_gains(self):
@@ -162,7 +169,7 @@ class SampledPD500:
     def startup_age(self):
         """Actual elapsed physics time, normalized identically for A/N/R."""
         return (self.physics_substeps_since_reset.to(self.kp.dtype)
-                * (PHYSICS_DT_S / STARTUP_DURATION_S)).clamp_max(1.)
+                * (self.physics_dt_s / STARTUP_DURATION_S)).clamp_max(1.)
 
     def reset_idx(self, env_ids=None):
         """Capture the physical pose only after all actual reset writers finish."""
@@ -206,7 +213,7 @@ class SampledPD500:
         return self.original_env_reset(*args, **kwargs)
 
     def step(self):
-        if self.count % 8 == 0:
+        if self.count % self._pd_substeps == 0:
             sampled_kp = self.kp.clone()
             sampled_kd = self.kd.clone()
             if self.gain_mode == "variable":
@@ -223,7 +230,7 @@ class SampledPD500:
             if self.startup_ramp_s:
                 # Delivery duration is independent of the legacy 100ms actor clock.
                 alpha = (self.physics_substeps_since_reset.to(self.kp.dtype)
-                         * (PHYSICS_DT_S / self.startup_ramp_s)).clamp_max(1.).unsqueeze(-1)
+                         * (self.physics_dt_s / self.startup_ramp_s)).clamp_max(1.).unsqueeze(-1)
                 self.applied_joint_position = torch.where(
                     alpha >= 1., self.requested_joint_position,
                     self.reset_joint_position + alpha * (
@@ -261,15 +268,18 @@ class SampledPD500:
             or self.env._reset_idx != self.reset_idx):
             raise ValueError("sampled PD controller hooks are not installed")
         if (self.startup_ramp_s not in (0., HUMAN_STARTUP_RAMP_S, STARTUP_DURATION_S)
-            or self._startup_ramp_substeps != round(self.startup_ramp_s / PHYSICS_DT_S)
+            or self._startup_ramp_substeps != round(self.startup_ramp_s / self.physics_dt_s)
             or self.joint_ids != tuple(self.position.target_ids.detach().cpu().tolist())):
             raise ValueError("sampled PD startup ramp or joint mapping drift")
         live_dt = self.sim.model.opt.timestep.detach().cpu()
-        if (self.env.cfg.sim.mujoco.timestep != .00025 or self.env.cfg.decimation != 80
+        if (self.env.cfg.sim.mujoco.timestep != self.physics_dt_s
+            or self.env.cfg.decimation != round(.02 / self.physics_dt_s)
+            or self._pd_substeps != round(.002 / self.physics_dt_s)
+            or self._window_substeps != round(.05 / self.physics_dt_s)
             or live_dt.ndim != 1 or live_dt.shape[0] not in (1, self.env.num_envs)
-            or not torch.all(live_dt == .00025)):
+            or not torch.all(live_dt == self.physics_dt_s)):
             raise ValueError("sampled PD execution timestep or configured timing changed after installation")
-        metadata = dict(version="fixed_pd500_v1", pd_dt_s=.002, physics_dt_s=.00025,
+        metadata = dict(version="fixed_pd500_v1", pd_dt_s=.002, physics_dt_s=self.physics_dt_s,
                     policy_dt_s=.02, kp=list(ARM_KP), kd=list(ARM_KD),
                     control_ids=self.ids.tolist(), effort_limits_nm=[30.,60.,30.,30.,30.,30.],
                     gripper_kp=100., gripper_kd=20., ignored_action_indices=list(range(6,12)),

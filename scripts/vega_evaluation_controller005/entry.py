@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Isolated stdlib authority-before-source entry. Caller pins THIS entry first.
 
-Task2 intentionally cannot activate a physical adapter. Task3 extends the exact
-source inventory and wires its literal adapter only after independent review.
+The literal Task3 adapter is loaded only after closed config/delegation/source
+admission. No config can select an import, command, plugin or callback.
 """
 import argparse
 import hashlib
@@ -14,7 +14,7 @@ import stat
 import sys
 import types
 
-SOURCES=('journal.py','scheduler.py','coordinator.py','entry.py','controller.sbatch')
+SOURCES=('journal.py','scheduler.py','captures.py','reviews.py','measurements.py','phases.py','science_parent.py','coordinator.py','entry.py','controller.sbatch','science.sbatch','phase-inputs.schema.json','mirror.schema.json')
 CPU_ROOT='/cephhome/eunikhilr/campaigns/z1-horizon-evaluation-20261027-staged-integration002'
 CONTROL_ROOT=CPU_ROOT+'/admission-staged-integration002/autonomous005'
 PRESERVATION_SHA='be0dca5fe9175b253b5c297ce3e67b72012678bee99389cea42d71e114aae47b'
@@ -89,12 +89,15 @@ def authenticate(config_path,delegation_path,delegation_sha,manifest_path,manife
     expected_source={'path':manifest_path,'sha256':manifest_sha}
     require(delegation['source_manifest']==expected_source,'delegation source binding')
     config_data=referenced(delegation['config']); config=parse(config_data)
-    require(set(config)=={'schema','nonce','source_manifest','preservation_manifest','controller_job_id','uid','root','log_root','batches'},'config fields')
+    require(set(config)=={'schema','nonce','source_manifest','preservation_manifest','controller_job_id','uid','root','log_root','batches','phase_inputs'},'config fields')
     require(config['schema']=='z1_vega_controller_config_v1','config schema')
     require(isinstance(config['nonce'],str) and re.fullmatch('[0-9a-f]{32,64}',config['nonce']) and config['nonce']==delegation['nonce'],'delegation nonce')
     require(config['source_manifest']==expected_source,'config source binding')
+    require(manifest_path==CONTROL_ROOT+'/controller-source/source-manifest.json','closed controller source location')
     require(config['preservation_manifest']['sha256']==PRESERVATION_SHA,'closed preservation source')
     referenced(config['preservation_manifest'])
+    require(config['phase_inputs']['path']==CONTROL_ROOT+'/controller-inputs/phase-inputs.json','closed phase input catalogue')
+    referenced(config['phase_inputs'])
     require(config['root']==CONTROL_ROOT+'/controller-state005','closed state root')
     require(config['log_root']==CPU_ROOT+'/evidence-autonomous005','closed provenance root')
     require(re.fullmatch('[1-9][0-9]*',config['controller_job_id']) and (read_only or config['controller_job_id']==os.environ.get('SLURM_JOB_ID')),'Slurm controller binding')
@@ -102,13 +105,15 @@ def authenticate(config_path,delegation_path,delegation_sha,manifest_path,manife
     require(set(config['batches'])=={'remaining','science'},'closed phase batches')
     for phase,reference in config['batches'].items():
         require(reference['path']==CONTROL_ROOT+'/controller-inputs/'+phase+'.sbatch','closed batch path')
-        referenced(reference)
+        batch=referenced(reference)
+        expected='2a31e18addf0194863dda13fcdadcc6f86fc3e363e541d25ec0fa1849cdbdd3e' if phase=='remaining' else parse(referenced(expected_source))['sources']['science.sbatch']['sha256']
+        require(hashlib.sha256(batch).hexdigest()==expected,'literal reviewed phase batch bytes')
     return config,{'nonce':config['nonce'],'controller_job_id':config['controller_job_id'],'uid':config['uid'],
-                   'source_sha256':manifest_sha,'config_sha256':hashlib.sha256(config_data).hexdigest(),'log_root':config['log_root']}
+                   'source_sha256':manifest_sha,'config_sha256':hashlib.sha256(config_data).hexdigest(),'log_root':config['log_root'],'delegation_reference':{'path':delegation_path,'sha256':delegation_sha}}
 
 def load_sources(contents,root):
     # Verified byte compilation only; no sys.path import or bytecode fallback.
-    for name in ('journal','scheduler','coordinator'):
+    for name in ('journal','scheduler','captures','reviews','measurements','phases','coordinator'):
         require(name not in sys.modules,'ambient module collision')
         module=types.ModuleType(name); module.__file__=str(root/(name+'.py'))
         sys.modules[name]=module
@@ -135,7 +140,9 @@ def main():
     module=load_sources(contents,Path(manifest).parent)
     if args.reconcile:
         print(json.dumps(module.reconcile(Path(config['root'])),sort_keys=True)); return
-    raise AdmissionError('HOLD: Task3 closed physical/review adapter not yet installed; activation disabled')
+    adapter=sys.modules['phases'].PhaseAdapter(config)
+    scheduler=sys.modules['scheduler'].Scheduler(config['controller_job_id'],config['uid'],config['batches'])
+    print(json.dumps(module.run(module.Runtime(Path(config['root']),context),adapter,scheduler),sort_keys=True))
 
 if __name__=='__main__':
     try: main()

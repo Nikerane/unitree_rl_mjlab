@@ -1,25 +1,57 @@
 {
   "schema": "z1_vega_controller_source_v1",
   "sources": {
+    "captures.py": {
+      "bytes": 1754,
+      "sha256": "f77468fe4bcc76abc77689326248fc892bcde79d3d6f19c73f516385f9111821"
+    },
     "controller.sbatch": {
       "bytes": 1214,
       "sha256": "dfbe2715e6f355e6c42ba112f03482ce004547ab193785021c51dccddd3e3b9a"
     },
     "coordinator.py": {
-      "bytes": 22938,
-      "sha256": "11a1642ce2ee3d7f56ff202755bdea78ca199d8d8422ba1d0d7b593170ce8e77"
+      "bytes": 23594,
+      "sha256": "d4c949cbd27cc4c90d5195f68afe1dd8aa8dd3771067eb08ba40a3d5a8b2cb90"
     },
     "entry.py": {
-      "bytes": 8197,
-      "sha256": "dbb948814192ce0ead7f9d9ced1737357f4368175b166507b7e89977f2699702"
+      "bytes": 8727,
+      "sha256": "d98d525c729a41c66e95c63fc59cc89c41162cddd2549e281f8a44a73b761349"
     },
     "journal.py": {
       "bytes": 7541,
       "sha256": "eea1d794eceeafa51da3fe504164d93c08144da398ec94434520e5c13a1f3c0f"
     },
+    "measurements.py": {
+      "bytes": 6798,
+      "sha256": "3e51f1e737625b3111965953463aa681a242d46c09c294684baf3e9350b2a2ec"
+    },
+    "mirror.schema.json": {
+      "bytes": 575,
+      "sha256": "8140b3da820848422ff5e600d56afd969df1772d34f9c9b70db557f355ec351b"
+    },
+    "phase-inputs.schema.json": {
+      "bytes": 1480,
+      "sha256": "a5af5a54d47f961bbdd790aea0124f463b04aa22da5431f71795f9ca6b871ecd"
+    },
+    "phases.py": {
+      "bytes": 32517,
+      "sha256": "e908672d6ffa2e3ae9263970cf356d33ae555322d2325397cc72882ffcb173b8"
+    },
+    "reviews.py": {
+      "bytes": 24959,
+      "sha256": "c6b08d3e47e740102bc595f837ca75d01a54498cf2f5ed1601def477dd4e8e29"
+    },
     "scheduler.py": {
-      "bytes": 9738,
-      "sha256": "eee354cb79848e0d0fa1b5ad921c415f1a782d01b4f324003d78b2db2a134b96"
+      "bytes": 9785,
+      "sha256": "8a075e6a0e47ce1841bad9c21af6b5f47bdc883e0c7189252624d2ff707e71d8"
+    },
+    "science.sbatch": {
+      "bytes": 1441,
+      "sha256": "50999346fcd0028e044597e0de560280ea6f02a3acf1285b81136aed9c17ff8c"
+    },
+    "science_parent.py": {
+      "bytes": 1970,
+      "sha256": "ba45f3ba4858d8c6a5167a2b007a1771e6f1b8c20aa59fda8bfb671b0d571f27"
     }
   }
 }

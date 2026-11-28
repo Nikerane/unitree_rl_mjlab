@@ -15,7 +15,7 @@ class SourceEntryTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory(); self.root=Path(self.tmp.name).resolve()
         self.package=self.root/'source'; self.package.mkdir()
-        for name in ('entry.py','journal.py','scheduler.py','coordinator.py','controller.sbatch'):
+        for name in json.loads((ROOT/'source-manifest.json').read_text())['sources']:
             if (ROOT/name).exists(): shutil.copyfile(ROOT/name,self.package/name)
         self.manifest_path=self.package/'source-manifest.json'
         shutil.copyfile(ROOT/'source-manifest.json',self.manifest_path)

@@ -77,7 +77,7 @@ class FakeScheduler:
 class Fixture(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self.tmp.name)
+        self.root = Path(self.tmp.name).resolve()
         self.context = {'nonce': 'a'*32, 'controller_job_id': '900', 'uid': str(os.getuid()),
                         'source_sha256': 'b'*64, 'config_sha256': 'c'*64}
     def tearDown(self): self.tmp.cleanup()
@@ -132,7 +132,7 @@ class OwnerTests(Fixture):
     def test_failed_gate_and_failed_child_block_every_later_slot(self):
         for gate in ['prepare','preflight','reserve','terminal','complete']:
             with self.subTest(gate=gate), tempfile.TemporaryDirectory() as d:
-                s=FakeScheduler(); result=coordinator.run(coordinator.Runtime(Path(d), dict(self.context,log_root=str(Path(d)/'evidence'))), FakeAdapter(gate), s)
+                s=FakeScheduler(); result=coordinator.run(coordinator.Runtime(Path(d).resolve(), dict(self.context,log_root=str(Path(d).resolve()/'evidence'))), FakeAdapter(gate), s)
                 self.assertEqual(result['status'],'HOLD')
                 self.assertLessEqual(len([c for c in s.calls if c[0]=='submit']),5 if gate=='complete' else 1)
         s=FakeScheduler(('FAILED',)); result=self.run_owner(sched=s)
@@ -163,7 +163,7 @@ class OwnerTests(Fixture):
         self.assertFalse(any(c[0]=='submit' for c in s.calls))
         with tempfile.TemporaryDirectory() as d:
             stop=threading.Event(); stop.set(); s=FakeScheduler()
-            self.assertEqual(coordinator.run(coordinator.Runtime(Path(d),dict(self.context,log_root=str(Path(d)/'evidence'))),FakeAdapter(),s,stop=stop)['status'],'HOLD')
+            self.assertEqual(coordinator.run(coordinator.Runtime(Path(d).resolve(),dict(self.context,log_root=str(Path(d).resolve()/'evidence'))),FakeAdapter(),s,stop=stop)['status'],'HOLD')
             self.assertFalse(any(c[0]=='submit' for c in s.calls))
     def test_pending_and_active_deadline_one_cancel(self):
         for mode in ('pending','active'):
@@ -174,7 +174,7 @@ class OwnerTests(Fixture):
                     def __call__(self):
                         self.value += 301 if mode=='pending' else 600
                         return self.value
-                r=coordinator.run(coordinator.Runtime(Path(d),dict(self.context,log_root=str(Path(d)/'evidence'))),FakeAdapter(),s,clock=Clock())
+                r=coordinator.run(coordinator.Runtime(Path(d).resolve(),dict(self.context,log_root=str(Path(d).resolve()/'evidence'))),FakeAdapter(),s,clock=Clock())
                 self.assertEqual(r['status'],'HOLD')
                 self.assertEqual(len([c for c in s.calls if c[0]=='cancel']),1)
     def test_unknown_cancel_stays_hold(self):
@@ -284,7 +284,7 @@ class LiveResourceTests(Fixture):
     def test_actual_log_and_quota_growth_during_real_child_wait_are_observed(self):
         for resource in ('log','quota','raw'):
             with self.subTest(resource=resource), tempfile.TemporaryDirectory() as d:
-                root=Path(d); owned=root/'usage'; owned.write_bytes(b'')
+                root=Path(d).resolve(); owned=root/'usage'; owned.write_bytes(b'')
                 quota=root/'quota'; quota.write_text('100')
                 class Adapter(FakeAdapter):
                     def __init__(self): super().__init__(); self.observed=[]

@@ -1,0 +1,75 @@
+{
+  "schema": "task_review_v1",
+  "task": 1,
+  "base": "3d2acd7b4b795e29398a15c61f35bb9f4b5b80d0",
+  "head": "0eb9d6b",
+  "spec_verdict": "Issues found",
+  "quality_verdict": "Needs fixes",
+  "spec_blockers": [
+    "T1-I1"
+  ],
+  "quality_blockers": [
+    "T1-I1",
+    "T1-I2"
+  ],
+  "findings": [
+    {
+      "id": "T1-I1",
+      "severity": "Important",
+      "axes": [
+        "spec",
+        "quality"
+      ],
+      "file": "scripts/vega_autonomous_successor005/archive/resident_archive.py",
+      "line": 721,
+      "end_line": 726,
+      "title": "Enforce the pending role cap before archive metadata writes",
+      "description": "remote_dispatch.free_reader validates only existing usage, then exposes aggregate remaining G to resident_store. resident_store._quota subtracts the pending write only from total free bytes; it has no role information. With provenance already at 92,274,688 bytes (for example retained scheduler logs/reviews), raw/archive below cap, and free=R-consumed, a one-byte metadata write is admitted. The subsequent usage check detects the overrun only after retained bytes have crossed the fixed provenance cap. This violates the required individual caps at write boundaries; HOLD afterward cannot undo the allocation without prohibited deletion.",
+      "related_locations": [
+        {
+          "file": "scripts/vega_autonomous_successor005/archive/resident_store.py",
+          "line": 119
+        },
+        {
+          "file": "scripts/vega_autonomous_successor005/archive/resident_store.py",
+          "line": 150
+        },
+        {
+          "file": "scripts/vega_autonomous_successor005/reservation.py",
+          "line": 141
+        }
+      ],
+      "requested_fix": "Thread the pending role and bytes through the actual pre-write guard and check usage plus pending against both the role cap and G before os.write. Cover aggregate slot provenance, including existing evidence/log bytes, for create/stage/writer/provenance/receipt writes. Add a focused production-path regression at cap and cap-minus-one; preserve fail-closed partial evidence."
+    },
+    {
+      "id": "T1-I2",
+      "severity": "Important",
+      "axes": [
+        "quality"
+      ],
+      "file": "scripts/vega_autonomous_successor005/independent_verify.py",
+      "line": 33,
+      "end_line": 140,
+      "title": "Remove independently maintained copies of the authority/source bootstrap",
+      "description": "The new verifier repeats read_remote_packet, authenticate_package_authority, and load_verified_package verbatim from resident_archive.BOOTSTRAP. These are the complete authority-before-execution and source-closure decisions, not small incidental helpers. A focused AST comparison confirms all three copies are identical today, but there is no generation relationship or parity gate. Later fixes to roots, authority admission or source inventory can update one process boundary while leaving the other stale. The supplied task-reviewer rubric explicitly classifies verbatim logic duplication as Important.",
+      "related_locations": [
+        {
+          "file": "scripts/vega_autonomous_successor005/archive/resident_archive.py",
+          "line": 104
+        }
+      ],
+      "requested_fix": "Give the security bootstrap one maintained source, or mechanically generate the isolated entry/bootstrap copies from one canonical definition and enforce exact parity in a focused test. Preserve authority-before-source execution and bounded stdin; do not replace it with an unchecked import."
+    }
+  ],
+  "cannot_verify": [
+    "Native Linux/Ceph and the complete policy CLI/release/reservation/publication integration remain unverified here. The 32x881 consumer fixture exercises actual unchanged consumer/sealer bytes, but replaces policy authority/IO plumbing; the actual phase gate has a separate fixture. Root must perform the declared integration gate.",
+    "Task2/3 own durable reservation publication, activation/one-writer lease, actual current-slot absence, external observation of verifier exit0, live polling/drain and shared/derived usage enforcement. Their absence is not a Task1 defect.",
+    "Conservative zero historical-first/shared credit is a declared activation limitation, not a finding. The reported free quota is below zero-credit R, so activation remains HOLD until an independently reviewed admissible solution exists.",
+    "No unchanged-source checks were needed. The supplied diff shows only owned new paths; the claimed unchanged dirty-work inventory and retained historical broad-test evidence were not independently rescanned."
+  ],
+  "tests_rerun": false,
+  "focused_checks": [
+    "Actual pre-write free_reader + _quota accept one pending provenance byte at exact cap; pure pending-role check rejects.",
+    "Three bootstrap function ASTs are identical across new verifier entry and resident BOOTSTRAP."
+  ]
+}

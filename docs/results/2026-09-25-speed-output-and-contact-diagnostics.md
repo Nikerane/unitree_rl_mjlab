@@ -4,7 +4,7 @@
 
 - Origin: academic-research-suite / experiment-agent, validate
 - Date: 2026-09-25
-- Status: ANALYZED for existing results; contact-aligned replay pending
+- Status: ANALYZED for existing results; approved contact-aligned replay completed (see [replay report](2026-09-25-contact-replay-submission.md))
 - Source: completed LEFT pilot, `/cephhome/eunikhilr/campaigns/z1-impact-speed-retry-20260924.IGsdQz/runs/run-{0..5}`; first episodes only, common-window protocol, 384 attempts/run.
 - No new empirical safety qualification. Three training seeds and one evaluation seed; no independent training reproduction.
 
@@ -41,8 +41,10 @@ The paired pilot changes fixed versus variable sampled-gain execution while reta
 
 The precision fix was test-only; it did not change controller behavior. Common-window measurement extends observation beyond native success termination and reports more violations in aggregate. However, separately executed protocols do not have identical physical prefixes despite matching initial reset hashes. Across the three fixed seeds, 42 native violators become common-window nonviolators and 109 change in the reverse direction; for learned impedance the corresponding counts are 17 and 201. The net increases of 67 and 184 therefore cannot be attributed exclusively to post-success loading. Timing attribution requires the same-rollout native-success marker and threshold crossings in the approved recorder. Soft-CaT discounts positive reward and future value; it is not a hard online shield that guarantees load caps. Existing caps remain unchanged.
 
-## Approved next work
+## Follow-on execution status
 
-Evaluation-only physics-cadence recorder and bounded replay of all six saved policies: record gain requests/applied gains, torque demand/clipping, velocity and authoritative loads; align first episodes around accepted contact, retain failures/misses and compare observer-on/off dynamics. One GPU job, 30-minute cap, no learning. Then bounded paired external/autonomous three-route pilot, with per-route evidence and explicit selector activation checks. No claim that desired speed equals achieved speed.
+The approved evaluation-only, no-learning physics-cadence replay of all six saved policies completed as job **45947897** under its 30-minute cap. It recorded gain, torque, velocity and load traces around accepted contact; all 576 first attempts passed offline artifact-integrity checks. The replay found substantial joint-load and joint-speed limit violations under unchanged limits; it did not identify a proven controller remedy. See the [replay report](2026-09-25-contact-replay-submission.md) and its linked, separately owned detailed interpretation.
+
+The three-route autonomous-speed pilot passed its bounded preflight, submitted only the approved six-run array, and is fully collected and analyzed; see the [completed pilot report](2026-09-25-three-route-pilot.md). Its original standalone external/policy evaluations did not share physical initial-state hashes. A separate matched-reset evaluation of the three saved checkpoints against policy-selected and fixed speed targets has since completed; see the [paired impact-speed evaluation](2026-09-27-paired-impact-speed-evaluation.md). Separately, the contact-only shadow diagnostic produced no measurements: jobs 45953941 and 45956544 stopped before a shadow rollout, the latter at its frozen repeatability gate after one raw-contact bit differed across three no-shadow repeats. The gate report is in the main checkout at [2026-09-25_z1_contact_shadow_gate_failure.md](/Users/nikerane/repos/unitree_rl_mjlab/docs/results/2026-09-25_z1_contact_shadow_gate_failure.md); do not infer contact-only force outcomes or retry without a newly reviewed scope. No claim is made that desired speed equals achieved speed or that the simulated thresholds establish hardware safety.
 
 Statistical caution: inherits the 11-type fallacy scan from `2026-09-24-z1-impact-speed-comparison.md`; added goal strata expose aggregation effects, post-hoc accuracy bands are labeled, episode means are not temporal/causal evidence, and no significance tests or hardware extrapolation are made.

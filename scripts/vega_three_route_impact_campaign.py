@@ -102,7 +102,9 @@ def pair_reset_evidence(external_summary: dict, policy_summary: dict) -> dict:
     }
 
 
-def _selector_preflight(checkpoint: Path, spec: dict) -> dict:
+def _selector_preflight(checkpoint: Path, spec: dict, *, task=TASK,
+                        speed_bounds=SPEED_BOUNDS, speed_cost=SPEED_COST,
+                        config_builder=training_config, device="cuda:0") -> dict:
     """Strictly reload one fresh run and verify the live selector mask/latch."""
     import torch
     from mjlab.envs import ManagerBasedRlEnv
@@ -115,22 +117,22 @@ def _selector_preflight(checkpoint: Path, spec: dict) -> dict:
         wrap_impact_speed_env,
     )
 
-    cfg = training_config(dict(spec, worlds=8))
+    cfg = config_builder(dict(spec, worlds=8))
     cfg.env.seed = spec["seed"]
     configure_impact_speed_experiment(
-        cfg.env, bounds=SPEED_BOUNDS, cost=SPEED_COST, mode=spec["speed_mode"]
+        cfg.env, bounds=speed_bounds, cost=speed_cost, mode=spec["speed_mode"]
     )
     configure_impact_speed_controller(cfg.env, sampled_pd500=True, gain_mode="variable")
-    env = ManagerBasedRlEnv(cfg.env, device="cuda:0")
+    env = ManagerBasedRlEnv(cfg.env, device=device)
     try:
         install_impact_speed_controller(env, sampled_pd500=True, gain_mode="variable")
         wrapper = wrap_impact_speed_env(env, cfg.agent.clip_actions)
-        runner = load_runner_cls(TASK)(wrapper, asdict(cfg.agent), device="cuda:0")
-        runner.load(str(checkpoint), strict=True, map_location="cuda:0")
+        runner = load_runner_cls(task)(wrapper, asdict(cfg.agent), device=device)
+        runner.load(str(checkpoint), strict=True, map_location=device)
         obs, _ = wrapper.reset()
         speed_state = env.action_manager.get_term("strike_speed").state
         pending = speed_state.pending.clone()
-        policy = runner.get_inference_policy(device="cuda:0")
+        policy = runner.get_inference_policy(device=device)
         with torch.inference_mode():
             action = policy(obs)
             actor_distribution = runner.alg.actor.distribution
@@ -144,7 +146,7 @@ def _selector_preflight(checkpoint: Path, spec: dict) -> dict:
                 raise ValueError("selector preflight reset before the latch stability check")
             expected_goal = previous_goal
             if spec["speed_mode"] == "policy":
-                lo, hi = SPEED_BOUNDS
+                lo, hi = speed_bounds
                 expected_goal = lo + (action[:, 12].clamp(-1, 1) + 1) * .5 * (hi - lo)
                 torch.testing.assert_close(speed_state.pending, torch.zeros_like(pending))
             else:
@@ -166,7 +168,8 @@ def _selector_preflight(checkpoint: Path, spec: dict) -> dict:
         env.close()
 
 
-def _rollout_evidence(checkpoint: Path, spec: dict, initial_checkpoint: Path | None = None) -> dict:
+def _rollout_evidence(checkpoint: Path, spec: dict, initial_checkpoint: Path | None = None,
+                      *, speed_bounds=SPEED_BOUNDS) -> dict:
     import torch
 
     paths = [initial_checkpoint, checkpoint] if initial_checkpoint is not None else [checkpoint]
@@ -186,7 +189,7 @@ def _rollout_evidence(checkpoint: Path, spec: dict, initial_checkpoint: Path | N
             raise ValueError(f"checkpoint {path} is missing impact-speed rollout selector telemetry")
         if telemetry.get("selection_source") != "saved_distribution_activity_mask":
             raise ValueError(f"checkpoint {path} selector telemetry is not derived from the saved activity mask")
-        if telemetry.get("speed_bounds_mps") != list(SPEED_BOUNDS):
+        if telemetry.get("speed_bounds_mps") != list(speed_bounds):
             raise ValueError(f"checkpoint {path} selector telemetry speed bounds disagree with the campaign")
         selections = telemetry.get("selection_count")
         if isinstance(selections, bool) or not isinstance(selections, int) or selections < 0:
@@ -207,7 +210,7 @@ def _rollout_evidence(checkpoint: Path, spec: dict, initial_checkpoint: Path | N
         "inspected_saved_windows_selection_count": total,
         "inspected_saved_windows": inspected,
         "selection_source": "saved_distribution_activity_mask",
-        "speed_bounds_mps": list(SPEED_BOUNDS),
+        "speed_bounds_mps": list(speed_bounds),
     }
     payload = payloads[checkpoint.resolve()]
     if initial_checkpoint is not None:

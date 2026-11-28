@@ -46,21 +46,21 @@ class SplitImpulseDeliveredImpulse(FirstStrikeDeliveredRewardTerm):
 
     def _consume(self,env):
         tracker = env._hammer_first_strike
-        freeze = tracker.finalized & (elapsed_contact_ticks(env) >= 200) & ~self._paid
+        freeze = tracker.finalized & (elapsed_contact_ticks(env) >= round(.05/env.physics_dt)) & ~self._paid
         self._paid |= freeze
         return tracker,freeze & tracker.productive
 
     def __call__(self,env,i_ref=1.,saturate=False,early_fraction=1.,**params):
         if (saturate is not False or early_fraction != self.early_fraction
-                or env.step_dt != .02 or env.physics_dt != .00025):
+                or env.step_dt != .02 or env.physics_dt not in (.00025, .002)):
             raise ValueError('split impulse requires exact linear budget, fraction and clocks')
         for value in self.step.values():value.zero_()
         earned = super().__call__(env,i_ref=i_ref,saturate=False,**params)
         self.earned += earned
         self.unpaid_credit += earned
         elapsed = elapsed_contact_ticks(env)
-        early_due = self._paid & ~self._early_done & (elapsed >= 200)
-        reserve_due = self._paid & ~self._reserve_done & (elapsed >= 800)
+        early_due = self._paid & ~self._early_done & (elapsed >= round(.05/env.physics_dt))
+        reserve_due = self._paid & ~self._reserve_done & (elapsed >= round(.2/env.physics_dt))
         early = torch.where(early_due,self.earned*self.early_fraction,0.)
         reserve = torch.where(reserve_due,self.unpaid_credit-early,0.)
         self._early_done |= early_due
@@ -112,10 +112,11 @@ def event_observation(env,*,field):
     tracker = env._hammer_first_strike
     onset = tracker._substep_count-elapsed
     pending = owner.unpaid_credit > 0
-    target = torch.where(owner._early_done,800,200)
+    full = round(.2/env.physics_dt)
+    target = torch.where(owner._early_done,full,round(.05/env.physics_dt))
     period = round(env.step_dt/env.physics_dt)
     due = ((onset+target+period-1)//period)*period
-    until = (due-tracker._substep_count).clamp_min(0).float()/800
-    values = (tracker.started.float(),(elapsed.float()/800).clamp(0.,1.),
+    until = (due-tracker._substep_count).clamp_min(0).float()/full
+    values = (tracker.started.float(),(elapsed.float()/full).clamp(0.,1.),
               owner.unpaid_credit.clone(),torch.where(pending,until,0.))
     return values[CREDIT_EVENT_FIELDS.index(field)].unsqueeze(-1)

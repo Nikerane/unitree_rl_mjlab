@@ -23,7 +23,8 @@ def _require_pilot_controller(cfg, sampled_pd500, gain_mode):
       raise ValueError('pilot requires its declared sampled controller gain mode')
 
 
-def configure_impact_speed_controller(env_cfg, *, sampled_pd500: bool, gain_mode: str) -> None:
+def configure_impact_speed_controller(env_cfg, *, sampled_pd500: bool, gain_mode: str,
+                                      physics_dt_s: float = .00025) -> None:
   """Select the physical controller before constructing the environment."""
   _require_pilot_controller(env_cfg, sampled_pd500, gain_mode)
   from src.tasks.hammer.mdp.spline_learning_variants import learning_variant
@@ -36,7 +37,7 @@ def configure_impact_speed_controller(env_cfg, *, sampled_pd500: bool, gain_mode
       raise ValueError("variable gain mode requires sampled PD control")
     return
   from src.tasks.hammer.mdp.sampled_pd500 import configure_sampled_pd500
-  configure_sampled_pd500(env_cfg, gain_mode=gain_mode)
+  configure_sampled_pd500(env_cfg, gain_mode=gain_mode, physics_dt_s=physics_dt_s)
 
 
 def install_impact_speed_controller(env, *, sampled_pd500: bool, gain_mode: str,

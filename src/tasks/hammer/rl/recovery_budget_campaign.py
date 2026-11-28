@@ -81,14 +81,14 @@ def configure(cfg,cell):
 
 
 def configured(cfg):
+    value=getattr(cfg,MARKER,None)
+    if value is None:return None
     from src.tasks.hammer.mdp import recovery_budget as mdp
     from src.tasks.hammer.mdp.spline_credit_deadline import CREDIT_EVENT_FIELDS
     from src.tasks.hammer.mdp.split_impulse import event_observation
     from src.tasks.hammer.mdp.spline_horizon import horizon_window_complete
     from src.tasks.hammer.config.z1.spline_exploration038_cfg import ExplorationDepthObserver038
     from .exploration038_contract import _raw_term
-    value=getattr(cfg,MARKER,None)
-    if value is None:return None
     marker=validate_identity(value)
     if any(getattr(cfg,key,None) is not None for key in ('safety_factorial','split_impulse_campaign','reward_grid_campaign','demo_progress_campaign')):
         raise ValueError('recovery cannot mix historical campaign identities')

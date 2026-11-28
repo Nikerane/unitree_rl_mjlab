@@ -640,11 +640,13 @@ class TestCartesianGuidelineStudy:
         with pytest.raises(ValueError, match="progress_reward.*guideline"):
             z1_hammer_env_cfg(progress_reward=True)
 
-    def test_new_registration_adds_only_the_approved_study_task_ids(self):
+    def test_approved_study_task_ids_remain_registered(self):
         registered_z1 = {
             task for task in list_tasks() if task.startswith("Unitree-Z1-Hammer")
         }
-        assert registered_z1 == self._LEGACY_TASK_IDS | {
+        # Later studies legitimately add task IDs; preserve the complete original
+        # study set without imposing its dated whitelist on the entire registry.
+        assert self._LEGACY_TASK_IDS | {
             self._C0,
             self._C_GATE,
             self._C_PROGRESS,
@@ -670,7 +672,7 @@ class TestCartesianGuidelineStudy:
             "Unitree-Z1-Hammer-Quintic-M20-ImpactSpeed",
             "Unitree-Z1-Hammer-Quintic-ThreeStarts-ImpactSpeed",
             "Unitree-Z1-Hammer-Quintic-ThreeStarts-SplineSpeedCurriculum",
-        }
+        } <= registered_z1
 
     @pytest.mark.parametrize("play", (False, True), ids=("train", "play"))
     @pytest.mark.parametrize("task_id", (_C0, _C_GATE, _C_PROGRESS))

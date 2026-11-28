@@ -46,7 +46,7 @@ def evaluation_command(checkpoint: Path, output: Path, evaluator_script: Path,
                        protocol: str) -> list[str]:
     if protocol not in MEASUREMENT_PROTOCOLS:
         raise ValueError("unsupported measurement protocol")
-    return [
+    command = [
         sys.executable, str(evaluator_script),
         "--task", TASK,
         "--checkpoint", str(checkpoint),
@@ -61,6 +61,9 @@ def evaluation_command(checkpoint: Path, output: Path, evaluator_script: Path,
         "--sampled-pd500", "--sampled-pd500-gain-mode", "variable",
         "--measurement-protocol", protocol,
     ]
+    if protocol == "common-window":
+        command.append("--contact-safety-summary")
+    return command
 
 
 def validate_summary(summary: dict, expected_checkpoint_hash: str, protocol: str) -> None:
@@ -85,6 +88,27 @@ def validate_summary(summary: dict, expected_checkpoint_hash: str, protocol: str
                 or measurement_protocols != [protocol] * 4
                 or len(conditions) != 4 or len(summary["comparisons"]) != 6):
             raise ValueError("summary identity, goals, conditions, or pairing marker differs")
+        if summary.get("contact_safety_summary_enabled") is not (protocol == "common-window"):
+            raise ValueError("contact safety summary mode differs from measurement protocol")
+        observer_hashes = []
+        for condition in conditions:
+            timing = condition.get("contact_safety_timing")
+            if protocol == "common-window":
+                observer_hash = timing.get("observer_source_sha256") if isinstance(timing, dict) else None
+                if (not isinstance(timing, dict)
+                        or timing.get("schema_version") != "contact_safety_timing_v1"
+                        or timing.get("first_episode_count") != EVALUATION_WORLDS
+                        or timing.get("timed_episode_count") != EVALUATION_WORLDS
+                        or timing.get("completed_episode_count") != EVALUATION_WORLDS
+                        or timing.get("missing_episode_count") != 0
+                        or not isinstance(observer_hash, str) or len(observer_hash) != 64
+                        or any(char not in "0123456789abcdef" for char in observer_hash.lower())):
+                    raise ValueError("common-window summary lacks complete first-episode safety timing")
+                observer_hashes.append(observer_hash)
+            elif timing is not None:
+                raise ValueError("native protocol must not claim the common-window timing observer")
+        if protocol == "common-window" and len(set(observer_hashes)) != 1:
+            raise ValueError("contact safety observer source differs across paired conditions")
         expected_pairs = {(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)}
         observed_pairs = []
         for comparison in summary["comparisons"]:
@@ -148,6 +172,7 @@ def run_evaluation(index: int, training_campaign: Path, output_root: Path,
     result_dir.parent.mkdir(parents=True, exist_ok=True)
     result_dir.mkdir(exist_ok=False)
     summaries = {}
+    validated_summaries = {}
     for protocol in MEASUREMENT_PROTOCOLS:
         protocol_dir = result_dir / protocol
         command = evaluation_command(checkpoint, protocol_dir, Path(evaluator_script), protocol)
@@ -158,6 +183,7 @@ def run_evaluation(index: int, training_campaign: Path, output_root: Path,
         summary = json.loads(summary_path.read_text())
         validate_summary(summary, checkpoint_hash, protocol)
         summaries[protocol] = str(summary_path.relative_to(result_dir))
+        validated_summaries[protocol] = summary
 
     manifest = {
         "status": "completed",
@@ -166,6 +192,9 @@ def run_evaluation(index: int, training_campaign: Path, output_root: Path,
         "checkpoint": str(checkpoint),
         "checkpoint_sha256": checkpoint_hash,
         "evaluator_sha256": file_sha256(evaluator_script),
+        "runner_sha256": file_sha256(Path(__file__)),
+        "contact_safety_observer_sha256": validated_summaries["common-window"]["conditions"][0][
+            "contact_safety_timing"]["observer_source_sha256"],
         "evaluation_seed": EVALUATION_SEED,
         "worlds_per_condition": EVALUATION_WORLDS,
         "conditions": [None, *GOALS],

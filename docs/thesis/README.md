@@ -48,6 +48,12 @@ baseline 4.29–4.65 control-rate) because the overshoot is momentum delivered t
 
 ---
 
+**2026-10-17 empirical update — Velocity-pressure schedule comparison.** A fixed-impedance Z1 study trained three matched seeds per arm (constant0.5, reciprocal0.05→0.5 with a plateau, constant0.6). The curriculum did not improve late velocity crossings (160/47/0 per160 starts versus0/0/0 for both constant arms); depth and actuator-saturation trade-offs remained seed-dependent.
+- Status: **CONFIRMED** for this finite simulated evaluation; no general safety or hard-enforcement proof.
+- Detail: [completed nine-policy report](../results/2026-10-17-z1-velocity-pressure-nine-policies.md), including per-seed results, inclusive200ms coverage and preserved startup failures.
+
+---
+
 ## 2. Method decisions (defensible, with rationale)
 
 **D1 — Faithful soft `γ(1−δ)` CaT, ported as a thin adapter (no edits to installed rsl_rl/mjlab).**

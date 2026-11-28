@@ -1,11 +1,12 @@
-# Three-route autonomous-speed pilot — training submitted
+# Three-route autonomous-speed pilot — completed analysis
 
 ## Material Passport
 
 - Origin Skill: academic-research-suite / experiment-agent
 - Origin Mode: run
 - Origin Date: 2026-09-25
-- Verification Status: UNVERIFIED (GPU preflight and training pending)
+- Analysis Date: 2026-09-26
+- Verification Status: VERIFIED (all six jobs and collected evaluation artifacts validated; descriptive interpretation only)
 - Version Label: three_route_pilot_v1
 
 ## Scope
@@ -47,7 +48,7 @@ Released array **45953917**, indices **0–5**, concurrency **3**, explicit **2-
 2. DONE: final software review resolved and exact approved revision staged/hashed.
 3. DONE: bounded GPU preflight passed; both fresh speed modes, strict reload, live mask/latch, and short evaluation verified.
 4. DONE: released only six authorized training slots using `0-5%3`, after successful preflight, with two-hour caps and no requeue.
-5. Verify every run's completion record and checkpoint hash before the pairing audit and seed/route-stratified performance analysis. Submission alone is not completion.
+5. DONE: all six run completion records, saved checkpoints, evaluation records, selector use, and raw-row/summary consistency were verified before analysis. The pairing audit found that physical initial states are not paired between modes.
 
 These are simulation experiments, not hard-constraint or hardware-safety qualification. Three training seeds are exploratory; report misses, incomplete windows, and safety exceedances rather than filtering them out.
 
@@ -60,3 +61,43 @@ Report selected/requested speed distribution, achieved contact speed and absolut
 All three routes must appear per full evaluation condition. Speed selection counts must be exactly zero for external first episodes and one for policy first episodes. Check safety/controller metadata against the frozen contract and speed bounds; compare physical reset hashes and route signs before any paired-state claim. A nonzero speed-head update establishes learning activity, not optimal terminal speed. Use seed-level comparisons and descriptive tails; three seeds cannot establish robust population superiority.
 
 Independent read-only analysis-contract audit confirmed that top-level completion counts and `all_observed_attempts` can include later episodes and must not set denominators. Expected first-attempt total is 4,608 per protocol (three external runs × three goals × 384 plus three policy runs × 384). JSON outputs do not contain per-joint velocity peaks/velocity-cap classifications; this pilot cannot establish those from load outcomes or mean gains. Report that limitation, without claiming overall joint safety. Initial-state pairing, if verified, is not trajectory pairing. Distinguish row completion, speed-event incompleteness and onset-window censoring.
+
+## Completed six-run pilot — 2026-09-26
+
+All six array tasks (45953917_[0–5]) completed with exit 0 under their 2-hour caps; the saved Slurm accounting showed a maximum concurrency of three. Their observed runtimes were 12m47s–16m55s. No extra training runs or retries were submitted. The 36 run/evaluation artifacts, all six model_49 checkpoint SHA-256 declarations, and the approved 1,775-file source-inventory digest were collected under [`assets/2026-09-25_three_route_pilot/`](assets/2026-09-25_three_route_pilot/). The local analyzer JSON is [`analysis.json`](assets/2026-09-25_three_route_pilot/analysis.json). Its checkpoint digests match independently recomputed hashes from Vega recorded in [`model_49_remote.sha256`](assets/2026-09-25_three_route_pilot/model_49_remote.sha256); the model files themselves were not copied locally.
+
+The focused analyzer suite passed **25/25**. It validated 4,608 first attempts per protocol, exactly-once speed selection for all 1,152 policy-mode first attempts, and zero selections among the 3,456 external-speed first attempts. All conditions had all three routes and 100% hit outcomes. For the policy condition, each route had complete common-window 50 ms impact measurements for every first attempt. The native protocol is censored after early success and is not used for the primary impulse comparison.
+
+### Policy-selected speed, per route
+
+Values pool the three policy-training seeds descriptively (144/110/130 attempts per route per seed). “Observed-bin RMS” is the pre-contact trajectory deviation summarized over height bins. Joint counts may overlap within an attempt.
+
+| Route | Attempts / hits | Selected speed (m/s) | Achieved contact speed (m/s) | Speed MAE (m/s) | Observed-bin RMS (mm) | Positive axial impulse, 50 ms (N·s) | Any-joint cap exceedance | J1–J6 exceedance attempts |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Left (-1) | 432 / 432 | 1.806 | 1.737 | 0.365 | 8.61 | 0.388 | 196/432 | 0, 92, 1, 11, 0, 158 |
+| Centre (0) | 330 / 330 | 1.722 | 1.488 | 0.380 | 4.95 | 0.453 | 155/330 | 1, 114, 2, 18, 0, 66 |
+| Right (+1) | 390 / 390 | 1.599 | 1.577 | 0.218 | 7.90 | 0.577 | 239/390 | 0, 223, 25, 64, 0, 44 |
+
+Across all routes, policy-mode cap exceedances occurred in **590/1,152 (51.2%)** attempts. Joint counts were J1=1, J2=429, J3=28, J4=93, J5=0, J6=268; per-joint counts overlap and are not additive unique attempts. Impact and speed vary by route and seed. The pooled policy's highest impulse is on the right route, but this does not establish it as better because the comparison states are not physically paired.
+
+### External-speed reference by route and goal
+
+Each cell aggregates three external-mode seeds (432 left, 330 centre, or 390 right attempts per goal). These are descriptive references, not paired counterfactuals.
+
+| Route | External target (m/s) | Achieved speed (m/s) | Speed MAE (m/s) | Observed-bin RMS (mm) | Positive axial impulse, 50 ms (N·s) | Any-joint cap exceedance |
+|---|---:|---:|---:|---:|---:|---:|
+| Left (-1) | 1.50 | 1.686 | 0.336 | 8.38 | 0.425 | 202/432 |
+| Left (-1) | 1.85 | 1.885 | 0.344 | 8.82 | 0.385 | 112/432 |
+| Left (-1) | 2.20 | 1.920 | 0.351 | 9.88 | 0.374 | 76/432 |
+| Centre (0) | 1.50 | 1.509 | 0.184 | 8.00 | 0.364 | 66/330 |
+| Centre (0) | 1.85 | 1.615 | 0.260 | 5.94 | 0.442 | 94/330 |
+| Centre (0) | 2.20 | 1.803 | 0.421 | 4.18 | 0.448 | 75/330 |
+| Right (+1) | 1.50 | 1.937 | 0.441 | 6.01 | 0.536 | 210/390 |
+| Right (+1) | 1.85 | 1.688 | 0.229 | 7.04 | 0.537 | 266/390 |
+| Right (+1) | 2.20 | 1.638 | 0.562 | 8.79 | 0.525 | 233/390 |
+
+### What 50 iterations do and do not tell us
+
+In all six runs, the first-five versus last-five iteration mean reward increased: external runs 0/2/4 went 1.61/1.65/1.66 to 2.40/2.36/2.39; policy runs 1/3/5 went 1.71/1.64/1.73 to 2.34/2.42/2.39. The final-window trend does not show a plateau, but reward is not a convergence or safety metric. Policy evaluation speed means varied substantially by training seed: 1.500, 1.633, and 2.002 m/s; corresponding achieved means were 1.632, 1.521, and 1.681 m/s, with any-joint exceedances 264/384, 179/384, and 147/384. These three seeds show selector activity and seed sensitivity, not a learned optimum.
+
+**Updated recommendation after the paired follow-up:** the six-run training pilot remains too short to establish convergence, and the earlier standalone external/policy evaluation was not physically paired. A separate, bounded matched-reset speed intervention is now complete; its results are documented in the [paired impact-speed evaluation](2026-09-27-paired-impact-speed-evaluation.md). That experiment addresses the comparison-design gap, but does not establish a matched-state global impact advantage or resolve the frequent J2/J6 and other impulse-cap crossings. Do not spend more training iterations immediately: first inspect the completed gain/torque/velocity/load traces and define a reviewed follow-up that preserves prescribed limits. If a longer multi-seed training comparison is later authorized, predeclare stopping criteria and use the paired evaluation set. The pilot JSON lacks per-joint velocity peaks/cap classification, and none of these simulations establish hardware safety.

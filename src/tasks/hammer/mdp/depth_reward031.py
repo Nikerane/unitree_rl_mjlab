@@ -65,7 +65,7 @@ class NativeDepthCreditObserver031(ManagerTermBase):
         return depth.clamp(0., .032)
 
     def _horizon_complete(self,elapsed):
-        return self._env._hammer_first_strike.started & (elapsed >= 800)
+        return self._env._hammer_first_strike.started & (elapsed >= round(.2/self._env.physics_dt))
 
     @torch.no_grad()
     def collect(self):
@@ -75,8 +75,8 @@ class NativeDepthCreditObserver031(ManagerTermBase):
         if type(env.common_step_counter) is not int:
             raise ValueError('depth031 requires integer policy counter')
         elapsed = elapsed_contact_ticks(env)
-        if env.physics_dt != .00025 or env.step_dt != .02:
-            raise ValueError('depth031 requires 4kHz physics and 20ms policy clock')
+        if env.physics_dt not in (.00025, .002) or env.step_dt != .02:
+            raise ValueError('depth031 requires qualified physics and 20ms policy clock')
         horizon = self._horizon_complete(elapsed)
         snap = self.ledger.collect(horizon_complete=horizon, native_reset=env.reset_buf)
         snap.update(previous_progress_potential=self._previous_potential.clone(),

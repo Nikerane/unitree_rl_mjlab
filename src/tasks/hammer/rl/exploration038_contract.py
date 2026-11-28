@@ -215,9 +215,11 @@ def _validate_split_event(env):
 
 def metadata038(env):
     from src.tasks.hammer.rl import recovery_budget_campaign as recovery_api
-    from src.tasks.hammer.mdp.recovery_budget import RecoveryDepthObserver
     recovery = recovery_api.live(env)
-    owner_class = RecoveryDepthObserver if recovery is not None else ExplorationDepthObserver038
+    owner_class = ExplorationDepthObserver038
+    if recovery is not None:
+        from src.tasks.hammer.mdp.recovery_budget import RecoveryDepthObserver
+        owner_class = RecoveryDepthObserver
     owner = getattr(env,'_z1_depth_credit031',None)
     declared = getattr(env.cfg,'metrics',{}).get('native_depth_owner031')
     configured = declared is not None and (declared.func is owner_class

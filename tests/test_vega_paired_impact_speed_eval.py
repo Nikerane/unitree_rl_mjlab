@@ -2,6 +2,7 @@
 
 import importlib
 import json
+from pathlib import Path
 
 import pytest
 
@@ -50,11 +51,20 @@ def valid_summary(spec, *, seed=20260926, task=None, contract=None, protocol="co
         "task": campaign().TASK if task is None else task,
         "seed": seed, "actor_status": "checkpoint", "mode": "paired",
         "learning_updates": 0,
+        "contact_safety_summary_enabled": protocol == "common-window",
         "checkpoint_sha256": spec["expected_sha256"],
         "initial_state_pairing": "verified_policy_vs_preaction_fixed_targets",
         "conditions": [
             {"goal_mps": goal, "condition_role": role, "contract": shared_contract,
-             "measurement": {"protocol": protocol}}
+             "measurement": {"protocol": protocol},
+             "contact_safety_timing": ({
+                 "schema_version": "contact_safety_timing_v1",
+                 "first_episode_count": campaign().EVALUATION_WORLDS,
+                 "timed_episode_count": campaign().EVALUATION_WORLDS,
+                 "completed_episode_count": campaign().EVALUATION_WORLDS,
+                 "missing_episode_count": 0,
+                 "observer_source_sha256": "a" * 64,
+             } if protocol == "common-window" else None)}
             for goal, role in zip(goals, roles)
         ],
         "comparisons": [
@@ -77,6 +87,18 @@ def test_array_slots_are_only_existing_policy_checkpoints():
         campaign().checkpoint_spec(True)
 
 
+def test_slurm_array_loads_git_module_before_python_subprocesses():
+    script = Path("scripts/slurm/vega_paired_impact_speed_eval.sbatch")
+    commands = [line.strip() for line in script.read_text().splitlines()
+                if line.strip() and not line.lstrip().startswith("#")]
+
+    git_module_index = commands.index("module load git")
+    first_python_index = next(index for index, line in enumerate(commands)
+                              if line.startswith('"$PY" '))
+
+    assert git_module_index < first_python_index
+
+
 @pytest.mark.parametrize("protocol", ["native", "common-window"])
 def test_command_is_fixed_contract_paired_evaluation_not_training(tmp_path, protocol):
     command = campaign().evaluation_command(
@@ -91,6 +113,7 @@ def test_command_is_fixed_contract_paired_evaluation_not_training(tmp_path, prot
     assert command[command.index("--sampled-pd500-gain-mode") + 1] == "variable"
     assert command[command.index("--device") + 1] == "cuda:0"
     assert "--sampled-pd500" in command
+    assert ("--contact-safety-summary" in command) is (protocol == "common-window")
     assert "train" not in command
 
 
@@ -217,7 +240,7 @@ def test_remote_campaign_runner_writes_verified_manifest_and_refuses_reuse(tmp_p
     assert [value for index, value in enumerate(native_command)
             if index not in (native_output, native_protocol)] == [
         value for index, value in enumerate(common_command)
-        if index not in (native_output, native_protocol)]
+        if index not in (native_output, native_protocol) and value != "--contact-safety-summary"]
     assert manifest["measurement_protocols"] == ["native", "common-window"]
     assert manifest["summaries"] == {"native": "native/summary.json", "common-window": "common-window/summary.json"}
     assert json.loads((result_dir / "completion.json").read_text()) == manifest

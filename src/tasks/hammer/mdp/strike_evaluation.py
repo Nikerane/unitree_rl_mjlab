@@ -27,6 +27,8 @@ class StrikeEvaluationCollector:
 
     def __init__(self, num_envs, device, physics_dt, caps, *, window_samples=None):
         self.num_envs, self.dt = num_envs, physics_dt
+        self.path_coordinate = None
+        self.path_split_fraction = None
         self.window = round(.05 / physics_dt) if window_samples is None else window_samples
         if self.window < 1 or not math.isclose(self.window * physics_dt, .05):
             raise ValueError("common window must span exactly 50 ms")
@@ -44,6 +46,10 @@ class StrikeEvaluationCollector:
         self.path_count = zeros(2, dtype=torch.long)
         self.path_squares = zeros(2)
         self.path_max = zeros(2)
+        self.stage_count = zeros(2, dtype=torch.long)
+        self.stage_squares = zeros(2)
+        self.stage_max = zeros(2)
+        self.stage_progress = zeros(2)
         self.bin_count = zeros(16, dtype=torch.long)
         self.bin_squares = zeros(16)
         self.bin_max = zeros(16)
@@ -56,7 +62,8 @@ class StrikeEvaluationCollector:
         ids = slice(None) if env_ids is None else env_ids
         for name in ("samples", "onset", "window_count", "integrals", "load_peaks",
                      "load_exceedances", "path_count", "path_squares", "path_max",
-                     "bin_count", "bin_squares", "bin_max", "approach_height_max", "success_sample"):
+                     "bin_count", "bin_squares", "bin_max", "approach_height_max", "success_sample",
+                     "stage_count", "stage_squares", "stage_max", "stage_progress"):
             getattr(self, name)[ids] = 0
         self.approach_height_min[ids] = 1
 
@@ -79,6 +86,24 @@ class StrikeEvaluationCollector:
             self.path_squares[:, index] += torch.where(mask, error_m.double().square(), 0.)
             self.path_max[:, index] = torch.maximum(self.path_max[:, index], torch.where(mask, error_m, 0.))
         approach_height = approach_height.clamp(0, 1)
+        if self.path_split_fraction is not None:
+            split = self.path_split_fraction
+            for index, mask in enumerate((precontact & (approach_height < split),
+                                          precontact & (approach_height >= split))):
+                self.stage_count[:,index] += mask.long()
+                self.stage_squares[:,index] += torch.where(mask,error_m.double().square(),0.)
+                self.stage_max[:,index] = torch.maximum(self.stage_max[:,index],torch.where(mask,error_m,0.))
+                if isinstance(split, torch.Tensor):
+                    descent_fraction = (approach_height-split)/(1.-split).clamp_min(1e-12)
+                    fraction = (torch.where(split > 0, approach_height/split.clamp_min(1e-12),
+                                            descent_fraction) if index == 0 else descent_fraction)
+                    progress_mask = (torch.where(split > 0, precontact, mask) if index == 0 else mask)
+                else:
+                    fraction = (approach_height/split if index == 0 and split > 0
+                        else (approach_height-split)/max(1.-split,1e-12))
+                    progress_mask = precontact if index == 0 and split > 0 else mask
+                self.stage_progress[:,index] = torch.maximum(self.stage_progress[:,index],
+                    torch.where(progress_mask,fraction.clamp(0,1),0.))
         self.approach_height_min = torch.minimum(self.approach_height_min, torch.where(precontact, approach_height, 1.))
         self.approach_height_max = torch.maximum(self.approach_height_max, torch.where(precontact, approach_height, 0.))
         bins = (approach_height * 16).long().clamp_max(15)
@@ -110,9 +135,17 @@ class StrikeEvaluationCollector:
             visited = [entry for entry in bins if entry["sample_count"]]
             pre.update(bins=bins, skipped_bins=skipped, coverage=(16 - len(skipped)) / 16,
                        observed_bin_rms_m=math.sqrt(sum(entry["rms_m"] ** 2 for entry in visited) / len(visited)) if visited else None,
-                       observed_bin_max_m=max(entry["max_m"] for entry in visited) if visited else None,
-                       height_coordinate="clamped start-to-nail vertical fraction; excludes follow-through",
-                       approach_height_extent=[float(self.approach_height_min[i]), float(self.approach_height_max[i])] if pre["sample_count"] else None)
+                       observed_bin_max_m=max(entry["max_m"] for entry in visited) if visited else None)
+            extent = [float(self.approach_height_min[i]), float(self.approach_height_max[i])] if pre["sample_count"] else None
+            if self.path_coordinate is None:
+                pre.update(height_coordinate="clamped start-to-nail vertical fraction; excludes follow-through",
+                           approach_height_extent=extent)
+            else:
+                pre.update(path_coordinate=self.path_coordinate, approach_path_extent=extent)
+                pre['stages'] = {name:dict(
+                    path(self.stage_count[i,j],self.stage_squares[i,j],self.stage_max[i,j]),
+                    maximum_ordered_progress=float(self.stage_progress[i,j]))
+                    for j,name in enumerate(('windup','descent'))}
             loads = {"cap_nms": self.caps.tolist(), "cadence_s": self.dt,
                      "signal": LOAD_SIGNAL_SEMANTICS,
                      "common_window_semantics": (
@@ -146,6 +179,15 @@ class StrikeEvaluationCollector:
         return records
 
 
+def _path_apex_fraction(ref):
+    readers = getattr(ref, 'readers', None)
+    if readers is None:
+        return ref.apex_fraction
+    # Each world retains its own reader; no batch-wide evaluation forcing.
+    return ref._pick(*(reader._distance.new_full((reader.num_envs,), reader.apex_fraction)
+                       for reader in readers))
+
+
 class StrikeEvaluationMetric(ManagerTermBase):
     """Adapter ordered last among per-substep metrics; reads, never forwards."""
 
@@ -153,6 +195,10 @@ class StrikeEvaluationMetric(ManagerTermBase):
         super().__init__(env)
         self.collector = StrikeEvaluationCollector(env.num_envs, env.device, env.physics_dt,
             env.cfg.metrics["cat_soft"].params["imp_limit"])
+        ref = getattr(env,'_strike_reference',None)
+        if getattr(ref,'path_shape',None) == 'human_polyline':
+            self.collector.path_coordinate = 'ordered precontact polyline arc-length fraction; excludes follow-through'
+            self.collector.path_split_fraction = _path_apex_fraction(ref)
         env._strike_evaluation = self.collector
 
     def reset(self, env_ids):
@@ -163,6 +209,9 @@ class StrikeEvaluationMetric(ManagerTermBase):
         head = tracker._robot.data.site_pos_w[:, tracker._site_ids].squeeze(1)
         phase, _, error = env._strike_reference.diagnose_current_height(head)
         approach_height = env._strike_reference.approach_height_coordinate(head)
+        if getattr(env._strike_reference, 'path_shape', None) == 'human_polyline':
+            self.collector.path_coordinate = 'ordered precontact polyline arc-length fraction; excludes follow-through'
+            self.collector.path_split_fraction = _path_apex_fraction(env._strike_reference)
         self.collector.sample(started=tracker.started,
             contact=(tracker._contact_sensor.data.found > 0).any(-1),
             force_world=tracker._impulse_sensor.data.force.sum(-2), axis=tracker._axis,

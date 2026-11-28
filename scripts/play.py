@@ -20,6 +20,7 @@ from mjlab.utils.wrappers import VideoRecorder
 from mjlab.viewer import NativeMujocoViewer, ViserPlayViewer
 
 from src.tasks.hammer.mdp.references import SingleStrikeReference
+from src.tasks.hammer.mdp.ordered_reference import OrderedPolylineReference
 from src.tasks.hammer.rl.impact_speed_wrapper import (
   configure_impact_speed_experiment,
   configure_impact_speed_controller,
@@ -36,7 +37,7 @@ REFERENCE_LINE_POINTS = 65
 class ReferenceLineViewer(ViserPlayViewer):
   """Viser playback with a thin, reset-aware commanded-reference overlay."""
 
-  def __init__(self, *args, reference: SingleStrikeReference, **kwargs) -> None:
+  def __init__(self, *args, reference: SingleStrikeReference | OrderedPolylineReference, **kwargs) -> None:
     super().__init__(*args, **kwargs)
     self.reference = reference
     self._reference_line = None
@@ -95,7 +96,7 @@ class ReferenceLineViewer(ViserPlayViewer):
 def build_viser_play_viewer(env, policy, show_reference_line: bool):
   """Build the standard viewer or the hammer reference-overlay variant."""
   reference = getattr(env.unwrapped, "_strike_reference", None)
-  if show_reference_line and isinstance(reference, SingleStrikeReference):
+  if show_reference_line and isinstance(reference, (SingleStrikeReference, OrderedPolylineReference)):
     return ReferenceLineViewer(env, policy, reference=reference)
   return ViserPlayViewer(env, policy)
 
@@ -246,6 +247,9 @@ def run_play(task_id: str, cfg: PlayConfig):
       policy = PolicyRandom()
   else:
     runner_cls = load_runner_cls(task_id) or MjlabOnPolicyRunner
+    from scripts.z1_cmdp import configure_checkpoint_agent
+    saved = torch.load(str(resume_path), map_location="cpu", weights_only=False)
+    configure_checkpoint_agent(agent_cfg, (saved.get("infos") or {}).get("impact_speed_contract") or {})
     runner = runner_cls(env, asdict(agent_cfg), device=device)
     runner.load(
       str(resume_path), load_cfg={"actor": True}, strict=True, map_location=device

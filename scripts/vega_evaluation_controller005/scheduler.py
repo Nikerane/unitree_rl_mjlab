@@ -42,7 +42,7 @@ def run_process(argv, *, timeout, cap=131072, environment=None, permit=None):
     if permit is not None and (not isinstance(permit,IssuePermit) or not permit.valid()):
         result['outcome']='NOT_STARTED'; result['stderr']='revoked/expired issue permit'; return result
     try:
-        p=subprocess.Popen(argv,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+        p=subprocess.Popen(argv,executable='/usr/bin/scontrol' if argv[0]=='scontrol' else None,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
                            env=child_environment(environment),start_new_session=True,close_fds=True)
     except OSError as exc:
         result['stderr']=str(exc); return result
@@ -162,7 +162,7 @@ class Scheduler:
         identities=[]; controls=[]
         if len(candidates)>2: raise Unknown('ambiguous accounting inventory',acct)
         for row in candidates:
-            raw=self._rpc(['/usr/bin/scontrol','show','job','--oneliner',row[0]])
+            raw=self._rpc(['scontrol','show','job',row[0],'-o'])
             controls.append(raw)
             try: identity=materialize(submission,raw['stdout'],acct['stdout'],self.uid)
             except Hold: continue

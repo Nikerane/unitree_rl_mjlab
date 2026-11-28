@@ -383,7 +383,10 @@ def test_full_builder_adds031_only_when_present_and_preserves_frozen_baseline_by
     from src.tasks.hammer.rl import impact_speed_contract as contract,runner
     from src.tasks.hammer.mdp.impact_speed import ImpactSpeedAction,ImpactSpeedCost,ImpactSpeedState
     from src.tasks.hammer.mdp.first_strike import FirstStrikeEventTracker
-    path=Path('.superpowers/sdd/2026-11-01-z1-depth-reward031/baseline-source/impact_speed_contract.py')
+    # Genuine pre031 source from the pinned Oct30 producer; independent of archived volumes.
+    path=Path(__file__).parent/'fixtures/pre_depth031_impact_speed_contract.py'
+    import hashlib
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == '1012bdb3b4cf1c129af87faa55e05c4e3b2094d34ddc32154c48a5e24bc83296'
     frozen={'__name__':'frozen_before031'};exec(compile(path.read_bytes(),str(path),'exec'),frozen)
     physical=initial_record()['contract']['split_physical_treatment']
     monkeypatch.setattr(contract,'_sampled_vic_treatment_metadata',lambda e:deepcopy(physical))
@@ -537,7 +540,9 @@ def test_shared_legacy_trace_matches_frozen_before_fix_bytes(tmp_path):
     from pathlib import Path
     from tests.test_split_credit_trace021 import setup,collect
     from src.tasks.hammer.rl.split_credit_training_trace import _SplitCreditTrace
-    snapshot=Path('.superpowers/sdd/2026-11-01-z1-depth-reward031/baseline-source/split_credit_training_trace.before-fix1.py')
+    snapshot=Path(__file__).parent/'fixtures/pre_depth031_split_credit_trace.py'
+    import hashlib
+    assert hashlib.sha256(snapshot.read_bytes()).hexdigest() == '71213f7848d97bc798d32fa193112da093779281c0f88a3f1a729aa9b8ceb0f2'
     frozen={'__name__':'before031_fix1_trace'};exec(compile(snapshot.read_bytes(),str(snapshot),'exec'),frozen)
     outputs=[]
     for idx,cls in enumerate((frozen['_SplitCreditTrace'],_SplitCreditTrace)):

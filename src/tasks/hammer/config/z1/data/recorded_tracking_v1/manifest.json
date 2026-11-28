@@ -1,0 +1,152 @@
+{
+  "schema": "z1_recorded_tracking_manifest_v1",
+  "banks": {
+    "pilot_train": {
+      "cohort": "pilot",
+      "role": "train",
+      "file": "pilot_train.json",
+      "ids": [
+        "U18",
+        "U20",
+        "U22"
+      ],
+      "sha256": "7bae63f4b5c45bf4ccbfad7ad26664d84d6da968f16685e25132f729c958197a"
+    },
+    "pilot_test": {
+      "cohort": "pilot",
+      "role": "test",
+      "file": "pilot_test.json",
+      "ids": [
+        "U04",
+        "U13"
+      ],
+      "sha256": "b75c485404f34a799559499e1c31d5d247effff3270b94d28e3f8dc6075bb697"
+    },
+    "main_train": {
+      "cohort": "main",
+      "role": "train",
+      "file": "main_train.json",
+      "ids": [
+        "U01",
+        "U02",
+        "U03",
+        "U04",
+        "U05",
+        "U06",
+        "U07",
+        "U08",
+        "U10",
+        "U11",
+        "U13",
+        "U14",
+        "U16",
+        "U17",
+        "U18",
+        "U20",
+        "U21",
+        "U22",
+        "U23",
+        "U25"
+      ],
+      "sha256": "bcae4d52e9720af6fa5ce4f71734dbeeb64c00b69acd00e56d9df8a8779e9934"
+    },
+    "main_test": {
+      "cohort": "main",
+      "role": "test",
+      "file": "main_test.json",
+      "ids": [
+        "U09",
+        "U12",
+        "U15",
+        "U19",
+        "U24"
+      ],
+      "sha256": "2e6afa388b6b3e239ebb553f85cb93815f36369af522729a3a139f0c8780b40e"
+    }
+  },
+  "inputs": {
+    "geometry_archive_sha256": "e3cf55b36d0ea65b814054472b4ba3652fcbbf035f58f62a601d098bbe64c530",
+    "broader_audit_sha256": "ef13a50fab20eac37e90dfb62287ceb0e3c01ac0125f4b5db1a80418344fb1b0",
+    "native_reference_sha256": "7985c0fe07ba1c6d3ab567954217ef84f822fe23991bccef1dc678388a372b4d",
+    "first-strikes-all25.npz": "bbf1d1a868abb5bdc470f370a785b12f74ba7891f12abec0fd00a34a32036d79",
+    "analysis.json": "c5457385cd1c06efd9238f412ae36dd5c5fa032a2657599ec59b9372944523bd"
+  },
+  "source_time": {
+    "sample_period_s": 0.01,
+    "episode_clock": "source_frame_times_sample_period",
+    "excerpt_clock": "source_frame_minus_first_excerpt_frame_times_sample_period",
+    "apex_index_origin": "zero_based_in_excerpt"
+  },
+  "geometry": {
+    "units": "m",
+    "scale": 1.0,
+    "point": "registered_recorded_hammer_head_center",
+    "translation": "subtract_own_endpoint_and_add_world_reset_reference_nail_top",
+    "timed_interpolation": "linear_between_consecutive_samples_clamped_at_clip_endpoints"
+  },
+  "start_pose_disclosures": {
+    "U04": {
+      "masked_board_overlap_m": 0.005967396232763287,
+      "geometry": "robot/hammer_head_0",
+      "enabled_initial_contact": false
+    },
+    "reset_joint_velocity_rad_s": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "static_ik_certifies_dynamic_tracking": false,
+    "static_ik_certifies_speed_compliance": false,
+    "static_ik_certifies_valid_face_contact": false
+  },
+  "approved_protocol": {
+    "seeds": [
+      2026110201,
+      2026110202,
+      2026110203
+    ],
+    "cohorts": {
+      "pilot": {
+        "ppo_updates": 500,
+        "final_checkpoint": 499
+      },
+      "main": {
+        "ppo_updates": 2000,
+        "final_checkpoint": 1999
+      }
+    },
+    "worlds": 1024,
+    "rollout_controls_per_update": 24,
+    "training_selection": "uniform_at_each_reset_with_dedicated_seeded_generator",
+    "evaluation_selection": "explicit_fixed_assignment_from_test_bank",
+    "position_action_mapping": "z1_mechanical_midpoint_v1",
+    "gain_mode": "B_variable",
+    "physics_dt_s": 0.002,
+    "pd_hz": 500,
+    "policy_dt_s": 0.02,
+    "decimation": 10,
+    "observation_width": 56,
+    "preview_offsets_s": [
+      0.02,
+      0.04,
+      0.08,
+      0.16
+    ],
+    "recorded_phase": "linear_from_minus_one_to_one_clamped",
+    "termination": "first_contact_plus_200ms",
+    "fallback_s": 5.0,
+    "finite_horizon": true,
+    "effective_cat_delta": 0.0,
+    "reward": {
+      "tracking_weight": 0.5,
+      "tracking_coefficient_m_inverse_squared": 100.0,
+      "time_factor_s": 0.02,
+      "last_scored_control": "inclusive_ceil_excerpt_duration_over_policy_dt",
+      "after_cutoff": 0.0,
+      "impulse_payment": false
+    }
+  }
+}

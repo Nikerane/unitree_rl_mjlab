@@ -9,6 +9,7 @@
 #SBATCH --array=0-2%1
 #SBATCH --no-requeue
 set -euo pipefail
+module load git
 
 readonly CAMPAIGN="${1:?unique evaluation campaign directory required}"
 readonly TRAINING_CAMPAIGN="${2:?frozen six-run training campaign directory required}"
