@@ -1,0 +1,400 @@
+{
+  "schema": "z1_recorded_two_term_pilot_v1",
+  "study": "pilot",
+  "training_reference": {
+    "role": "train",
+    "ids": [
+      "U20"
+    ],
+    "sha256": "8c72fe085314ac81dd22662d2e977d566ce2510aa7b4c3f86fac4428b12b8c94"
+  },
+  "manifest_sha256": "9d9a332e3f39955b1b035ead4f728fbac5886627ca2f60bfe0d5aa99e7a19a07",
+  "production_updates": 400,
+  "final_checkpoint": 399,
+  "production_worlds": 4096,
+  "rollout_controls": 24,
+  "seed": 2026110206,
+  "sampler": {
+    "mode": "uniform_per_world_reset",
+    "generator": "dedicated_cpu",
+    "seed": 2026110206
+  },
+  "arm": "preview",
+  "preview_s": [
+    0.02,
+    0.04,
+    0.08,
+    0.16
+  ],
+  "source_dt_s": 0.01,
+  "policy_dt_s": 0.02,
+  "observation_corruption": {
+    "actor": true,
+    "critic": false
+  },
+  "action_clip": 1.0,
+  "action_order": [
+    "joint_position",
+    "joint_stiffness",
+    "strike_speed"
+  ],
+  "physics_dt_s": 0.002,
+  "gain_mode": "fixed",
+  "actions": 13,
+  "actor_width": 57,
+  "critic_width": 57,
+  "actor_hidden": [
+    256,
+    128,
+    64
+  ],
+  "critic_hidden": [
+    256,
+    128,
+    64
+  ],
+  "critic_payment_context": false,
+  "observation_normalization": {
+    "method": "empirical",
+    "eps": 0.01,
+    "scope": "all_except_recorded_phase",
+    "separate_actor_critic": true,
+    "update_timing": "per_environment_step"
+  },
+  "recorded_time_phase": {
+    "encoding": "clamped_scalar",
+    "period": "selected_record_duration",
+    "actor_index": 54,
+    "critic_index": 55,
+    "normalizer_transform": "2*phase-1"
+  },
+  "tracking_horizon": "through_inclusive_reference_step_regardless_of_contact",
+  "cutoff_rule": "inclusive_ceil_duration_over_policy_dt",
+  "reward_weights": {
+    "timed_head_position": 0.0,
+    "first_J50": 0.1,
+    "sbto_joint_position": 0.9
+  },
+  "coefficient_per_m2": 1750.0,
+  "finite_horizon": true,
+  "termination": {
+    "mode": "contact",
+    "window_s": 0.2,
+    "timeout_s": 5.0,
+    "reward_after_reference": "tracking_zero_impulse_only"
+  },
+  "position_action_mapping": {
+    "version": "z1_mechanical_midpoint_v1",
+    "source": "compiled_mujoco_joint_limits",
+    "joint_names": [
+      "joint1",
+      "joint2",
+      "joint3",
+      "joint4",
+      "joint5",
+      "joint6"
+    ],
+    "joint_limits_rad": [
+      [
+        -2.61799,
+        2.61799
+      ],
+      [
+        0.0,
+        2.96706
+      ],
+      [
+        -2.87979,
+        0.0
+      ],
+      [
+        -1.51844,
+        1.51844
+      ],
+      [
+        -1.3439,
+        1.3439
+      ],
+      [
+        -2.79253,
+        2.79253
+      ]
+    ],
+    "offset_rad": [
+      0.0,
+      1.48353,
+      -1.439895,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scale_rad": [
+      2.61799,
+      1.48353,
+      1.439895,
+      1.51844,
+      1.3439,
+      2.79253
+    ],
+    "clip_rad": [
+      [
+        -2.61799,
+        2.61799
+      ],
+      [
+        0.0,
+        2.96706
+      ],
+      [
+        -2.87979,
+        0.0
+      ],
+      [
+        -1.51844,
+        1.51844
+      ],
+      [
+        -1.3439,
+        1.3439
+      ],
+      [
+        -2.79253,
+        2.79253
+      ]
+    ],
+    "raw_action_bounds": [
+      -1.0,
+      1.0
+    ],
+    "use_default_offset": false
+  },
+  "single_training_trajectory": "U20",
+  "full_training_bank_sha256": "211b36b61a1406a357872d8d1281c3de770df1be1b06d32f3ef67fc74e788c19",
+  "reference_clock": {
+    "version": "kyber_substep_v2",
+    "mode": "fixed1",
+    "rate_bounds": [
+      1.0,
+      1.0
+    ],
+    "action_index": 6,
+    "learned_rate_mapping": "2**clamp(raw_action,-1,1)",
+    "slew_per_s": 5.0,
+    "physics_substeps_per_control": 10,
+    "observation_rate_minus_one": {
+      "actor": 55,
+      "critic": 56
+    },
+    "slew_per_control": 0.1,
+    "first_rate_immediate": true,
+    "tracking_measure": "actual_normalized_phase_increment",
+    "preview_offsets": "reference_seconds",
+    "mixed_switch_at_reference_control": 10.5,
+    "physical_timing": "unchanged"
+  },
+  "tracking_normalization": {
+    "mode": "planned_scored_controls",
+    "budget": 0.9
+  },
+  "undiscounted_episode_reward_cap": 1.0,
+  "constraint_arm": "speedramp90",
+  "cat_start_p": 0.05,
+  "cat_schedule_updates": 200,
+  "cat_schedule_clock": "PPO rollout index 0 through 199",
+  "cat_family_ceiling_start": [
+    0.05,
+    0.5,
+    0.5
+  ],
+  "cat_family_ceiling_final": [
+    0.9,
+    0.5,
+    0.5
+  ],
+  "cat_family_order": [
+    "velocity",
+    "impulse",
+    "peak_torque"
+  ],
+  "cat_first_final_ceiling_rollout": 159,
+  "cat_speed_schedule": "linear_0_to_159_then_hold",
+  "binary_return_cutoff": false,
+  "overspeed_continuation": {
+    "mode": "soft",
+    "parent_sha256": null,
+    "parent_normalizer_samples": 0,
+    "optimizer": "fresh_matched",
+    "initialization": "supervised_actor_fresh_critic",
+    "detection": "2ms_substep_peak",
+    "reset": "end_of_20ms_control",
+    "initial_limit_rad_s": 12.0,
+    "final_limit_rad_s": 3.1415,
+    "first_final_rollout": 159,
+    "evaluation_cutoff_enabled": false
+  },
+  "fresh_initial_learning_rate": 1e-05,
+  "cat_constraint": "combined",
+  "cat_p_max": 0.9,
+  "cat_impulse_limits_nms": [
+    0.369,
+    0.246,
+    0.738,
+    0.369,
+    0.246,
+    0.0164
+  ],
+  "cat_velocity_limit_rad_s": 3.1415,
+  "cat_velocity_detection": "substep",
+  "cat_discount": "physical_max_with_local_command_startup_aggregation",
+  "cat_peak_torque_limits_nm": [
+    42.87,
+    89.25,
+    45.34,
+    34.2,
+    38.43,
+    10.37
+  ],
+  "cat_peak_torque_signal": "max_absolute_transmitted_hinge_moment_per_control",
+  "impulse_contact_gate": "first_physical_nail_top",
+  "impulse_reward": {
+    "shape": "tanh",
+    "delay_ms": 200,
+    "weight": 0.1,
+    "beta": 4.0
+  },
+  "impulse_reference_provenance": "explicit_beta",
+  "impulse_measurement": "first_50ms_onset_inclusive_physics_rate_no_depth_cutoff",
+  "impulse_payment": "once_at_first_control_boundary_at_or_after_deadline_no_extra_dt",
+  "command_tracking": {
+    "term": "r_tt",
+    "k_tt": 0.05,
+    "weight": -1.0,
+    "effective_cost_coefficient": 0.001,
+    "units": "rad^2",
+    "reduction": "sum_over_joint1_to_joint6",
+    "period_s": 0.02,
+    "samples": "applied_PD_target_and_post_step_position_before_reset",
+    "cat": "negative_reward_retained_in_full"
+  },
+  "action_rate_penalty": {
+    "weight": 0.002,
+    "reduction": "sum_over_6_joints",
+    "coordinates": "executed_PD_target_radians_divided_by_each_joint_half_range",
+    "prior": "previous_executed_target_or_reset_hold_pose",
+    "period_s": 0.02,
+    "extra_dt": false,
+    "cat": "negative_reward_retained_in_full",
+    "nominal_magnitude": 0.1,
+    "coefficient_source": "DynaRetarget Table IV",
+    "coefficient_multiplier": 0.02
+  },
+  "command_rate_cat": {
+    "threshold_rad_s": 2.0,
+    "period_s": 0.02,
+    "start_pmax": 0.25,
+    "final_pmax": 0.25,
+    "first_final_rollout": 0,
+    "applied_to": "per-joint executed target change",
+    "prior": "previous executed target or restored RSI/reset hold",
+    "hard_target_clamp": false,
+    "normalization": "independent per-joint batch-max EMA; fresh EMA during evaluation",
+    "combine": "maximum after the startup window; physical terms always use maximum",
+    "startup": {
+      "controls": 5,
+      "start_pmax": 0.25,
+      "final_pmax": 0.5,
+      "first_final_rollout": 159,
+      "combine": "survival"
+    }
+  },
+  "velocity_cat_normalization": {
+    "mode": "fixed_excess_scale",
+    "excess_scale_rad_s": 1.0,
+    "startup": {
+      "controls": 5,
+      "rational_scale_rad_s": 0.95,
+      "ceiling": 1.0
+    },
+    "applied_to": "positive per-joint 2ms peak excess above the speed limit"
+  },
+  "reference_state_initialization": {
+    "training": "half_zero_half_uniform_precontact_IK",
+    "evaluation": "frame_zero",
+    "frames": [
+      0,
+      170
+    ],
+    "physics_dt_s": 0.002,
+    "sampler_seed": 2026110206,
+    "state_bank_sha256": "d959610f473a8ff4f3879d020fa414f7860374e430ac2e2044f012b456716fe7",
+    "zero_branch_probability": 0.5,
+    "uniform_branch_frames": [
+      0,
+      170
+    ],
+    "frame_zero_probability": 0.5029239766081871
+  },
+  "domain_randomization": {
+    "training_factor": "all5",
+    "active_factors": [
+      "mass",
+      "friction",
+      "nail",
+      "initial_q",
+      "offsets"
+    ],
+    "training_draw_seed": 2026110206,
+    "nail_preview": "translated_xy_hidden_height",
+    "nail_contact": "physical_top"
+  },
+  "shared_encoder": {
+    "position": "q_enc = q_true - d",
+    "sampling": "once per simulator world",
+    "draw": "original offsets stream, independent U[-.01,.01] rad per arm joint",
+    "observation": "existing default-position shift in actor and critic relative joint positions",
+    "feedback": "same d in fixed PD proportional position feedback at 2 ms",
+    "velocity": "true qdot",
+    "reward_and_constraints": "true physical state"
+  },
+  "sbto_joint_tracking": {
+    "version": "u20_sbto_joint_only_v1",
+    "training_reference_sha256": "15e97fbaa92497bc78d3534a1a0bb6dfd16f8dedd17d7d13ebea57ea60a9a99f",
+    "teacher": "face-down-moving",
+    "joint_order": [
+      "J1",
+      "J2",
+      "J3",
+      "J4",
+      "J5",
+      "J6"
+    ],
+    "reference": "achieved joint positions, radians, 2 ms",
+    "coefficient_per_rad2": 8.0,
+    "formula": "0.90 * reference_progress * exp(-8 * sum((q_actual-q_ref)^2))",
+    "horizon": "post-control phase through 380 ms; independent of contact; zero thereafter"
+  },
+  "ppo_initialization": {
+    "arm": "warm",
+    "actor_checkpoint_sha256": "184c9df5a66b5afc6285e2f5ea8bfa8ce4f525bf098a3992bd1d84e007769eff",
+    "actor_normalizer_samples": 4862,
+    "critic_normalizer_samples": 0,
+    "initial_std": [
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      1.0
+    ],
+    "critic": "fresh",
+    "optimizer": "fresh",
+    "online_updates": 0
+  }
+}

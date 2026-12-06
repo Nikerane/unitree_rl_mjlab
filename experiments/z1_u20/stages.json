@@ -1,0 +1,8 @@
+{
+  "stages": {
+    "z1-u20-k8-100-envs-206-v1": "ae374567ea2c51e0a6b306eeb23862ab8952b6b3a634b0bba8996ce9bc61fbfd",
+    "z1-u20-k8-4096-to400-206-v1": "e84ff2ee5d8bc92de6f3daed8af0b640823e2a4b08b7842b034e76496a8d3d8a",
+    "z1-u20-sbto-native-std206-k8-v1": "6733ebd2aa3f8a78cefbefd28db2a73a9e29e29f1c487d13ec803a55d7490496"
+  },
+  "nominal_scorer": "scorers/speed"
+}
