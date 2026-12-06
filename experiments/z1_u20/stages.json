@@ -1,0 +1,17 @@
+{
+  "stages": {
+    "z1-u20-later-ramp206-all5-r3-panel-v1": "500922acf98f8bf65f30873d2bfcc658c1422ae3d3f8b059802ec3c031dfab91",
+    "z1-u20-later-ramp206-all5-r3-score-v1": "bc4ae85d4282b64265a9dd45ddc96256826475a83575c50d536a6f52df399f29",
+    "z1-u20-later-ramp206-all5-r3-v1": "3e7d03b9a017c2c2c20a5ad96e69658bf93730acfabdd28af7f1ca644c6dce42"
+  },
+  "frozen_links": [
+    {
+      "stage": "z1-u20-later-ramp206-all5-r3-v1",
+      "path": "runs/constant-206",
+      "target": "z1-u20-startup-cold206-all5-r2-v1/runs/graded-206",
+      "check_file": "train/model_199.pt",
+      "sha256": "a952c5cf4f38fdb86f4a3033d32375e177e85c27072de0c304253b8afa2a0b7a"
+    }
+  ],
+  "nominal_scorer": "sealed/z1-u20-later-ramp206-all5-r3-score-v1/scorers/speed"
+}

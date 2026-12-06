@@ -1,0 +1,3769 @@
+{
+  "schema": "z1_u20_all5_fixed_v2",
+  "role": "Frozen U20 robustness evaluation with an expanded lateral nail placement range. Existing U20 all-five checkpoints trained with lateral nail placement up to 2 mm per axis.",
+  "frame": 0,
+  "policy_inference": "deterministic checkpoint mean with frozen statistics",
+  "generator_seed": 2026120219,
+  "stratum_bit_order": [
+    "hammer_mass",
+    "sliding_friction",
+    "nail_offset",
+    "starting_angles",
+    "encoder_bias"
+  ],
+  "strata": "For mass and friction, 0 and 1 select the lower and upper halves of the evaluation interval. For each vector, components are sampled uniformly over their evaluation intervals conditional on the maximum absolute normalized component being in the inner or outer half of the box by volume. The cutoff is 0.5**(1/dimension).",
+  "repeats_per_case": 3,
+  "batch_size": 32,
+  "repeat_conditions": "Use identical physical values on all three repeats. Change only the matched observation-noise stream. Use the same stream for each policy in each batch, repeat, control and observation term, including reset.",
+  "noise_seed_base_by_repeat_and_batch": [
+    [
+      202612040000,
+      202612140000,
+      202612240000,
+      202612340000
+    ],
+    [
+      202622040000,
+      202622140000,
+      202622240000,
+      202622340000
+    ],
+    [
+      202632040000,
+      202632140000,
+      202632240000,
+      202632340000
+    ]
+  ],
+  "noise_seed_rule": "base[zero_based_repeat][zero_based_batch] + 100*control_index + observation_term_index; keep the archived native 32-world actor noise and world order.",
+  "application": "Scale hammer inertia with mass and both sliding entries of the effective hammer\u2013nail material. Shift the reference in XY, hide the nail height shift, and score the actual nail top. Add the physical offset to the frame-zero joint pose, preserving reference velocities. Use q_encoder = q_true - bias in the same relative-angle channels and proportional PD feedback as the all5 baseline. Keep physical scoring in true coordinates.",
+  "scoring": "Weight each physical case equally. Primary outcome is the fraction of attempts with a strict tracking pass, productive first-top strike and zero velocity, joint-impulse or peak-torque crossing on the same attempt. Also report each crossing count, path/downswing/endpoint RMSE, productive-strike rate, and mean positive measured nail J50 with its denominator.",
+  "cases": [
+    {
+      "case_id": "u20-1-01",
+      "batch": 0,
+      "world_index": 0,
+      "stratum": "01001",
+      "hammer_mass_and_inertia_multiplier": 0.9636049814,
+      "effective_sliding_friction_multiplier": 1.0631368671,
+      "nail_offset_xyz_m": [
+        -0.00286833375,
+        0.0038516155,
+        0.0033032377
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0174221375,
+        -0.0086750625,
+        0.013644692,
+        0.0086647222,
+        -0.0144349749,
+        -0.0034942672
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0071286784,
+        -0.0060269481,
+        -0.0098296328,
+        0.0001124368,
+        -0.0061703832,
+        -0.0054729001
+      ]
+    },
+    {
+      "case_id": "u20-1-02",
+      "batch": 0,
+      "world_index": 1,
+      "stratum": "11101",
+      "hammer_mass_and_inertia_multiplier": 1.036488828,
+      "effective_sliding_friction_multiplier": 1.0479456605,
+      "nail_offset_xyz_m": [
+        0.0009434265,
+        -0.00128431475,
+        -0.0044587935
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0152503006,
+        0.0067487154,
+        8.33378e-05,
+        0.0079298298,
+        -0.0066332313,
+        -0.017692796
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0090704522,
+        -0.0052534561,
+        0.0073712975,
+        0.0072498608,
+        0.0049148014,
+        -0.0092871778
+      ]
+    },
+    {
+      "case_id": "u20-1-03",
+      "batch": 0,
+      "world_index": 2,
+      "stratum": "01111",
+      "hammer_mass_and_inertia_multiplier": 0.955320798,
+      "effective_sliding_friction_multiplier": 1.0003399313,
+      "nail_offset_xyz_m": [
+        0.00359542975,
+        -0.00496248575,
+        0.0039614429
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0176545288,
+        -0.0132997842,
+        0.0017692139,
+        -0.0085344301,
+        -0.0182119061,
+        0.0063280646
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0069951322,
+        -0.0072933864,
+        0.0090816525,
+        -0.0078332616,
+        0.0088960764,
+        0.0088188927
+      ]
+    },
+    {
+      "case_id": "u20-1-04",
+      "batch": 0,
+      "world_index": 3,
+      "stratum": "10111",
+      "hammer_mass_and_inertia_multiplier": 1.0159625238,
+      "effective_sliding_friction_multiplier": 0.9145396439,
+      "nail_offset_xyz_m": [
+        -0.0039065135,
+        0.003811739,
+        -0.0042576194
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0005225329,
+        0.0119703933,
+        -0.0192689832,
+        -0.0046418928,
+        -0.012883563,
+        0.0187440072
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0042379372,
+        0.0031637542,
+        -0.008841275,
+        -0.0058852436,
+        0.0094389691,
+        0.0028715584
+      ]
+    },
+    {
+      "case_id": "u20-1-05",
+      "batch": 0,
+      "world_index": 4,
+      "stratum": "00010",
+      "hammer_mass_and_inertia_multiplier": 0.9717105315,
+      "effective_sliding_friction_multiplier": 0.9871396052,
+      "nail_offset_xyz_m": [
+        -0.0002499975,
+        3.5975e-06,
+        0.003697734
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0047452789,
+        0.0087432308,
+        -0.0040240842,
+        0.0123379764,
+        0.0037531172,
+        -0.0191659299
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.000217023,
+        -0.0009214878,
+        0.0061563612,
+        0.0055933368,
+        -0.0027459596,
+        0.0013286952
+      ]
+    },
+    {
+      "case_id": "u20-1-06",
+      "batch": 0,
+      "world_index": 5,
+      "stratum": "10101",
+      "hammer_mass_and_inertia_multiplier": 1.0190692316,
+      "effective_sliding_friction_multiplier": 0.9311779371,
+      "nail_offset_xyz_m": [
+        0.001741566,
+        -0.0045320655,
+        -0.0023377861
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0109853628,
+        0.0116270786,
+        0.0147356748,
+        0.005881598,
+        0.0170586229,
+        0.0145192492
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0096827723,
+        -0.0019295608,
+        0.005717412,
+        0.0077341426,
+        0.0078317794,
+        0.0015259227
+      ]
+    },
+    {
+      "case_id": "u20-1-07",
+      "batch": 0,
+      "world_index": 6,
+      "stratum": "11100",
+      "hammer_mass_and_inertia_multiplier": 1.0222151122,
+      "effective_sliding_friction_multiplier": 1.0950233247,
+      "nail_offset_xyz_m": [
+        -8.9223e-05,
+        -8.953475e-05,
+        -0.0044011309
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0040400896,
+        -0.0076620041,
+        -0.0007988377,
+        -0.0157522668,
+        -0.0114436319,
+        -0.0006553771
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0012609795,
+        -2.12726e-05,
+        -0.0083889002,
+        6.90431e-05,
+        0.0039414154,
+        -0.0007473513
+      ]
+    },
+    {
+      "case_id": "u20-1-08",
+      "batch": 0,
+      "world_index": 7,
+      "stratum": "10100",
+      "hammer_mass_and_inertia_multiplier": 1.0498634335,
+      "effective_sliding_friction_multiplier": 0.9367442701,
+      "nail_offset_xyz_m": [
+        0.00482818475,
+        0.0008452625,
+        -0.001038603
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0037791243,
+        -0.0086688863,
+        0.0071850741,
+        0.0134600614,
+        -0.012993841,
+        0.0023138748
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0035777407,
+        -0.0012408688,
+        0.0002000378,
+        -0.0039177395,
+        -0.0032274084,
+        -0.0008328842
+      ]
+    },
+    {
+      "case_id": "u20-1-09",
+      "batch": 0,
+      "world_index": 8,
+      "stratum": "00110",
+      "hammer_mass_and_inertia_multiplier": 0.9759084752,
+      "effective_sliding_friction_multiplier": 0.9625332401,
+      "nail_offset_xyz_m": [
+        -0.004796006,
+        0.004973479,
+        0.0018089656
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0137493379,
+        -0.0173942753,
+        -0.0145846938,
+        -0.0187147256,
+        0.0075694866,
+        -0.011018861
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.002834411,
+        0.0022348368,
+        0.0021190048,
+        0.0051392744,
+        0.0020533364,
+        -0.0043511567
+      ]
+    },
+    {
+      "case_id": "u20-1-10",
+      "batch": 0,
+      "world_index": 9,
+      "stratum": "11011",
+      "hammer_mass_and_inertia_multiplier": 1.041113064,
+      "effective_sliding_friction_multiplier": 1.0119603162,
+      "nail_offset_xyz_m": [
+        -0.002711849,
+        -0.00389985275,
+        -0.0038905976
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0080476492,
+        -0.0012764834,
+        -0.003347823,
+        0.0193175813,
+        -0.0022006999,
+        0.0112940437
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0050717188,
+        0.007106201,
+        0.0073727206,
+        -0.0089473493,
+        0.0063361143,
+        -0.0010841468
+      ]
+    },
+    {
+      "case_id": "u20-1-11",
+      "batch": 0,
+      "world_index": 10,
+      "stratum": "11110",
+      "hammer_mass_and_inertia_multiplier": 1.0281888653,
+      "effective_sliding_friction_multiplier": 1.0696679622,
+      "nail_offset_xyz_m": [
+        0.00496760225,
+        -0.0010512975,
+        0.0024161057
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0108469182,
+        -0.0101760845,
+        -0.0181248579,
+        0.0049122257,
+        -0.0031974482,
+        0.0164610863
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0027003825,
+        -0.0040573655,
+        -0.00058742,
+        -0.0047716614,
+        0.0075077208,
+        2.52895e-05
+      ]
+    },
+    {
+      "case_id": "u20-1-12",
+      "batch": 0,
+      "world_index": 11,
+      "stratum": "10011",
+      "hammer_mass_and_inertia_multiplier": 1.0328193479,
+      "effective_sliding_friction_multiplier": 0.9969645376,
+      "nail_offset_xyz_m": [
+        -0.002554486,
+        0.00243075975,
+        -0.0003215071
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0028970248,
+        0.0078030157,
+        -0.0063720973,
+        -0.0178998334,
+        -0.0127791525,
+        -0.0126054527
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0038623092,
+        0.0059079696,
+        0.005732631,
+        -0.0002379,
+        0.0005530317,
+        0.0099412996
+      ]
+    },
+    {
+      "case_id": "u20-1-13",
+      "batch": 0,
+      "world_index": 12,
+      "stratum": "10110",
+      "hammer_mass_and_inertia_multiplier": 1.0045556953,
+      "effective_sliding_friction_multiplier": 0.9365338833,
+      "nail_offset_xyz_m": [
+        -0.00044530125,
+        0.001504786,
+        0.0046738729
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0192027196,
+        8.21727e-05,
+        0.0025634872,
+        0.0185398229,
+        -0.0166687521,
+        0.019218644
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0071881583,
+        0.0026141047,
+        -0.0050585671,
+        -0.0082120686,
+        -0.002060564,
+        -0.0079232524
+      ]
+    },
+    {
+      "case_id": "u20-1-14",
+      "batch": 0,
+      "world_index": 13,
+      "stratum": "01110",
+      "hammer_mass_and_inertia_multiplier": 0.9549903738,
+      "effective_sliding_friction_multiplier": 1.0346350984,
+      "nail_offset_xyz_m": [
+        0.00115586225,
+        0.0045728085,
+        -0.0003204564
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0187517462,
+        0.0048633726,
+        -0.0109963745,
+        0.0028637938,
+        0.0127153169,
+        0.0090319864
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0053335038,
+        -0.0006465845,
+        -0.0008205086,
+        0.0021981482,
+        0.0078926996,
+        0.0076611113
+      ]
+    },
+    {
+      "case_id": "u20-1-15",
+      "batch": 0,
+      "world_index": 14,
+      "stratum": "10000",
+      "hammer_mass_and_inertia_multiplier": 1.036240915,
+      "effective_sliding_friction_multiplier": 0.9988934886,
+      "nail_offset_xyz_m": [
+        -0.00299835625,
+        -0.00148755675,
+        -0.000117461
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0013473072,
+        -0.0064190414,
+        -0.0080429523,
+        0.0091339382,
+        0.0148389583,
+        0.0071237056
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0063920071,
+        -0.0037040406,
+        -0.005174795,
+        0.0024968024,
+        -0.0026744698,
+        -0.0077595333
+      ]
+    },
+    {
+      "case_id": "u20-1-16",
+      "batch": 0,
+      "world_index": 15,
+      "stratum": "00000",
+      "hammer_mass_and_inertia_multiplier": 0.9942394085,
+      "effective_sliding_friction_multiplier": 0.9006207305,
+      "nail_offset_xyz_m": [
+        -0.00049786175,
+        0.00354031475,
+        -0.00091119
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0112690504,
+        0.0026920597,
+        0.0063979228,
+        0.0020394649,
+        -0.0081287468,
+        0.0034798262
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0018658202,
+        0.0032011154,
+        0.0051850171,
+        -0.005314395,
+        5.66721e-05,
+        -0.0003717441
+      ]
+    },
+    {
+      "case_id": "u20-1-17",
+      "batch": 0,
+      "world_index": 16,
+      "stratum": "00100",
+      "hammer_mass_and_inertia_multiplier": 0.951964511,
+      "effective_sliding_friction_multiplier": 0.9464593895,
+      "nail_offset_xyz_m": [
+        0.001140208,
+        0.00447995875,
+        0.0025194944
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0037786907,
+        0.0151882591,
+        0.0027321224,
+        0.0045831623,
+        -0.0171828705,
+        0.0084068147
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0088884346,
+        -0.0036573902,
+        -0.000790346,
+        -0.0025038654,
+        -0.0013599867,
+        -0.0009403646
+      ]
+    },
+    {
+      "case_id": "u20-1-18",
+      "batch": 0,
+      "world_index": 17,
+      "stratum": "00111",
+      "hammer_mass_and_inertia_multiplier": 0.973125745,
+      "effective_sliding_friction_multiplier": 0.9872374922,
+      "nail_offset_xyz_m": [
+        0.0043189575,
+        0.0032970435,
+        -0.0004947264
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0088848074,
+        0.0078171707,
+        -0.0194626154,
+        -0.0041281965,
+        0.0193783099,
+        -0.0064670765
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0050065695,
+        -0.0067685817,
+        0.0090318635,
+        0.004876835,
+        -0.0093859664,
+        0.004039399
+      ]
+    },
+    {
+      "case_id": "u20-1-19",
+      "batch": 0,
+      "world_index": 18,
+      "stratum": "00011",
+      "hammer_mass_and_inertia_multiplier": 0.9627091563,
+      "effective_sliding_friction_multiplier": 0.941167682,
+      "nail_offset_xyz_m": [
+        -7.4555e-06,
+        -0.00137920075,
+        0.0005151808
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0058854184,
+        -0.0152288173,
+        -0.0079793412,
+        0.0186344726,
+        -0.0079771987,
+        -0.0151027723
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0083839599,
+        -0.0011419206,
+        0.0095895835,
+        -0.0062385313,
+        0.0089461053,
+        -0.001625412
+      ]
+    },
+    {
+      "case_id": "u20-1-20",
+      "batch": 0,
+      "world_index": 19,
+      "stratum": "10010",
+      "hammer_mass_and_inertia_multiplier": 1.0136325731,
+      "effective_sliding_friction_multiplier": 0.9356209992,
+      "nail_offset_xyz_m": [
+        -0.0003616815,
+        0.00028417,
+        0.0010224271
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0163717001,
+        0.0187653109,
+        -0.0165082154,
+        0.0031215498,
+        -0.0142617647,
+        -0.0165563676
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0073325562,
+        0.0054298579,
+        -0.0045566841,
+        0.001347794,
+        0.0072552415,
+        -0.0052212045
+      ]
+    },
+    {
+      "case_id": "u20-1-21",
+      "batch": 0,
+      "world_index": 20,
+      "stratum": "01000",
+      "hammer_mass_and_inertia_multiplier": 0.9964379478,
+      "effective_sliding_friction_multiplier": 1.0551700141,
+      "nail_offset_xyz_m": [
+        -0.000688125,
+        -0.003787712,
+        0.0030579112
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.016336237,
+        0.0064847452,
+        -0.0102307125,
+        0.0008714081,
+        0.0135807011,
+        -0.0036800832
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0044111013,
+        -0.0081081622,
+        0.0057075611,
+        -0.0075299498,
+        0.0067622668,
+        -0.0083632148
+      ]
+    },
+    {
+      "case_id": "u20-1-22",
+      "batch": 0,
+      "world_index": 21,
+      "stratum": "11000",
+      "hammer_mass_and_inertia_multiplier": 1.0172601876,
+      "effective_sliding_friction_multiplier": 1.0314150297,
+      "nail_offset_xyz_m": [
+        -0.001863549,
+        -0.00047846575,
+        -5.2555e-05
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0008740886,
+        -0.0032000983,
+        -0.0093991745,
+        -0.0163473178,
+        0.0017428693,
+        0.0020666427
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0025947431,
+        0.0081629977,
+        0.001046183,
+        0.0027567741,
+        0.0046075568,
+        -0.0063441534
+      ]
+    },
+    {
+      "case_id": "u20-1-23",
+      "batch": 0,
+      "world_index": 22,
+      "stratum": "11001",
+      "hammer_mass_and_inertia_multiplier": 1.0485945041,
+      "effective_sliding_friction_multiplier": 1.028567784,
+      "nail_offset_xyz_m": [
+        0.00033019225,
+        0.00178447175,
+        0.0007337174
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0156138619,
+        0.0168584942,
+        -0.0140485049,
+        0.0116041572,
+        0.0030852649,
+        -0.0114378885
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0044775463,
+        -0.000602881,
+        -0.0095549746,
+        0.0065309957,
+        0.0048405531,
+        0.0047436257
+      ]
+    },
+    {
+      "case_id": "u20-1-24",
+      "batch": 0,
+      "world_index": 23,
+      "stratum": "10001",
+      "hammer_mass_and_inertia_multiplier": 1.0001812213,
+      "effective_sliding_friction_multiplier": 0.9306260104,
+      "nail_offset_xyz_m": [
+        0.00323540475,
+        0.0021725795,
+        -0.0027446954
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0032108844,
+        -0.0165721123,
+        -0.0125634989,
+        -0.0050596179,
+        -0.0090353458,
+        0.0038784145
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0093607095,
+        -0.0082722043,
+        0.0020109065,
+        -0.0064816485,
+        -0.0069285167,
+        0.0064172828
+      ]
+    },
+    {
+      "case_id": "u20-1-25",
+      "batch": 0,
+      "world_index": 24,
+      "stratum": "01100",
+      "hammer_mass_and_inertia_multiplier": 0.9960980602,
+      "effective_sliding_friction_multiplier": 1.0405886901,
+      "nail_offset_xyz_m": [
+        0.0043696775,
+        -0.004471973,
+        0.001582218
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0095278135,
+        0.0144518814,
+        0.0082912117,
+        -0.0118458205,
+        -0.0139531628,
+        -0.0001140915
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0057100191,
+        -0.0015405357,
+        0.0018194393,
+        0.0059999312,
+        0.005617304,
+        -0.002583424
+      ]
+    },
+    {
+      "case_id": "u20-1-26",
+      "batch": 0,
+      "world_index": 25,
+      "stratum": "11111",
+      "hammer_mass_and_inertia_multiplier": 1.0206122495,
+      "effective_sliding_friction_multiplier": 1.0022673657,
+      "nail_offset_xyz_m": [
+        0.0034953615,
+        -0.00017179075,
+        -0.0042587047
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0158508868,
+        0.0086386212,
+        -0.0163927724,
+        0.0011631044,
+        -0.0157147989,
+        -0.0196115433
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0079512761,
+        -0.0074964004,
+        0.0031939612,
+        0.009293138,
+        -0.008239833,
+        -0.0097448255
+      ]
+    },
+    {
+      "case_id": "u20-1-27",
+      "batch": 0,
+      "world_index": 26,
+      "stratum": "01011",
+      "hammer_mass_and_inertia_multiplier": 0.9582032154,
+      "effective_sliding_friction_multiplier": 1.0283695923,
+      "nail_offset_xyz_m": [
+        0.00158239375,
+        0.001665003,
+        0.000839205
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0044344825,
+        0.010066491,
+        0.019903644,
+        -0.0014938021,
+        -0.0182921289,
+        0.0152094922
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.009526521,
+        0.0025637669,
+        0.0029376255,
+        0.0036757092,
+        0.0094657315,
+        0.0059685831
+      ]
+    },
+    {
+      "case_id": "u20-1-28",
+      "batch": 0,
+      "world_index": 27,
+      "stratum": "01101",
+      "hammer_mass_and_inertia_multiplier": 0.9570401672,
+      "effective_sliding_friction_multiplier": 1.0385964256,
+      "nail_offset_xyz_m": [
+        -0.00407685025,
+        -0.0034876305,
+        0.0031346964
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.009040228,
+        -0.0165699634,
+        0.0080226396,
+        0.010317661,
+        -0.0113531138,
+        0.0173166073
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0033213808,
+        -0.0064874726,
+        0.0010490808,
+        -0.0094522554,
+        0.0093449515,
+        -0.0024036797
+      ]
+    },
+    {
+      "case_id": "u20-1-29",
+      "batch": 0,
+      "world_index": 28,
+      "stratum": "11010",
+      "hammer_mass_and_inertia_multiplier": 1.0023912667,
+      "effective_sliding_friction_multiplier": 1.0805315585,
+      "nail_offset_xyz_m": [
+        0.00362035825,
+        0.00101417125,
+        0.0017656216
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0133513994,
+        0.0118509698,
+        0.000896542,
+        0.008682323,
+        -0.0181110775,
+        -0.0074412557
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.002439055,
+        -0.0052865568,
+        -0.0076915854,
+        0.0062758962,
+        0.0078475902,
+        -0.0014038494
+      ]
+    },
+    {
+      "case_id": "u20-1-30",
+      "batch": 0,
+      "world_index": 29,
+      "stratum": "00101",
+      "hammer_mass_and_inertia_multiplier": 0.9809293782,
+      "effective_sliding_friction_multiplier": 0.9010286001,
+      "nail_offset_xyz_m": [
+        -0.00459857025,
+        -0.00414325475,
+        -0.0001450129
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0165678574,
+        -0.0138651315,
+        0.0137018806,
+        0.0079276755,
+        0.0127979743,
+        0.0151443377
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0096021234,
+        0.0042002384,
+        -0.0084927957,
+        0.0055796008,
+        -0.0014897417,
+        0.0087307226
+      ]
+    },
+    {
+      "case_id": "u20-1-31",
+      "batch": 0,
+      "world_index": 30,
+      "stratum": "00001",
+      "hammer_mass_and_inertia_multiplier": 0.9780445406,
+      "effective_sliding_friction_multiplier": 0.937566365,
+      "nail_offset_xyz_m": [
+        -0.0007967425,
+        0.0021068815,
+        4.1349e-05
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0003341443,
+        -0.0062963941,
+        0.0172811639,
+        0.0002374822,
+        0.0126397239,
+        0.0090620808
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0090534695,
+        0.0086297688,
+        -0.0093792118,
+        -0.0010851258,
+        -0.0054597187,
+        -0.00353797
+      ]
+    },
+    {
+      "case_id": "u20-1-32",
+      "batch": 0,
+      "world_index": 31,
+      "stratum": "01010",
+      "hammer_mass_and_inertia_multiplier": 0.9561188065,
+      "effective_sliding_friction_multiplier": 1.0868244992,
+      "nail_offset_xyz_m": [
+        -0.00345923225,
+        -0.00010466675,
+        0.00220649
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0154689684,
+        0.0189105087,
+        0.0041973307,
+        -0.0058100707,
+        0.0107025417,
+        -0.0167457739
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0021232774,
+        0.0060141442,
+        0.0025971538,
+        0.0078974266,
+        0.000623802,
+        0.0037645229
+      ]
+    },
+    {
+      "case_id": "u20-2-01",
+      "batch": 1,
+      "world_index": 0,
+      "stratum": "00000",
+      "hammer_mass_and_inertia_multiplier": 0.9860872268,
+      "effective_sliding_friction_multiplier": 0.9787776497,
+      "nail_offset_xyz_m": [
+        0.00082652025,
+        0.00362875125,
+        -0.0007246745
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0166616606,
+        0.0137491098,
+        0.0026462614,
+        -0.0111528622,
+        -0.0094179817,
+        0.0136661106
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0034349462,
+        -0.0086651973,
+        0.0016077366,
+        0.0054204104,
+        0.0008614743,
+        -0.0060664106
+      ]
+    },
+    {
+      "case_id": "u20-2-02",
+      "batch": 1,
+      "world_index": 1,
+      "stratum": "01001",
+      "hammer_mass_and_inertia_multiplier": 0.9571549225,
+      "effective_sliding_friction_multiplier": 1.0800679446,
+      "nail_offset_xyz_m": [
+        -0.00021576925,
+        -0.00337889975,
+        0.0011448339
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0068217223,
+        0.0154836818,
+        0.0176326089,
+        0.0153242356,
+        0.0023284348,
+        -0.0121104498
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0064721627,
+        0.0044564434,
+        0.0067036063,
+        0.0031085333,
+        -0.0090157675,
+        0.0059861409
+      ]
+    },
+    {
+      "case_id": "u20-2-03",
+      "batch": 1,
+      "world_index": 2,
+      "stratum": "11001",
+      "hammer_mass_and_inertia_multiplier": 1.0034365621,
+      "effective_sliding_friction_multiplier": 1.0591615775,
+      "nail_offset_xyz_m": [
+        -0.00155861675,
+        -0.00071517725,
+        0.0023463536
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0118495949,
+        0.0158513961,
+        0.0127311832,
+        0.016134008,
+        -0.016819848,
+        -0.0161286395
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0062401342,
+        -0.0045700274,
+        0.0060676753,
+        0.0007702582,
+        0.0091491893,
+        -0.0024456547
+      ]
+    },
+    {
+      "case_id": "u20-2-04",
+      "batch": 1,
+      "world_index": 3,
+      "stratum": "01101",
+      "hammer_mass_and_inertia_multiplier": 0.9707664784,
+      "effective_sliding_friction_multiplier": 1.0244509354,
+      "nail_offset_xyz_m": [
+        0.00283895875,
+        0.00070405075,
+        0.0043507106
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0100881178,
+        0.0090004582,
+        -0.0020382024,
+        0.0144590521,
+        -0.0172398966,
+        0.0151610515
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.008070184,
+        -0.0043336623,
+        -0.0095871748,
+        -0.0015527285,
+        0.0025764517,
+        0.006274738
+      ]
+    },
+    {
+      "case_id": "u20-2-05",
+      "batch": 1,
+      "world_index": 4,
+      "stratum": "00001",
+      "hammer_mass_and_inertia_multiplier": 0.9905504677,
+      "effective_sliding_friction_multiplier": 0.9466010018,
+      "nail_offset_xyz_m": [
+        -0.000822647,
+        -0.002809744,
+        -0.0029661628
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0053571662,
+        -0.00991591,
+        -0.0066615197,
+        -0.0004564005,
+        0.0083253794,
+        -0.0105475174
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0091860548,
+        -0.0060721418,
+        0.0044777834,
+        0.0094059682,
+        0.0078799015,
+        0.0045091028
+      ]
+    },
+    {
+      "case_id": "u20-2-06",
+      "batch": 1,
+      "world_index": 5,
+      "stratum": "10100",
+      "hammer_mass_and_inertia_multiplier": 1.0004666272,
+      "effective_sliding_friction_multiplier": 0.9769106391,
+      "nail_offset_xyz_m": [
+        0.00470260275,
+        0.00451390975,
+        0.0004518629
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0159175943,
+        0.0013941308,
+        -0.0135308785,
+        0.0156720977,
+        -0.0156945018,
+        0.0142885811
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0053952687,
+        -0.0039751641,
+        0.0035484272,
+        -0.0057379277,
+        0.0061545758,
+        -0.0079162555
+      ]
+    },
+    {
+      "case_id": "u20-2-07",
+      "batch": 1,
+      "world_index": 6,
+      "stratum": "10101",
+      "hammer_mass_and_inertia_multiplier": 1.0387770899,
+      "effective_sliding_friction_multiplier": 0.9272434604,
+      "nail_offset_xyz_m": [
+        -0.004587898,
+        0.00226496725,
+        -0.0028632284
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0126013644,
+        0.0139462836,
+        0.0158579,
+        0.0133760755,
+        -0.0152559645,
+        0.005620681
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.000729362,
+        -0.0096333236,
+        -0.0015766146,
+        0.001676129,
+        0.0014608169,
+        0.0002787491
+      ]
+    },
+    {
+      "case_id": "u20-2-08",
+      "batch": 1,
+      "world_index": 7,
+      "stratum": "00011",
+      "hammer_mass_and_inertia_multiplier": 0.952608495,
+      "effective_sliding_friction_multiplier": 0.9222045778,
+      "nail_offset_xyz_m": [
+        -0.0026011765,
+        -0.00191493575,
+        0.0033113107
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0193066445,
+        -0.0075545313,
+        0.0040294511,
+        -0.0052258522,
+        -0.0063047907,
+        -0.0120966212
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0029223572,
+        -0.0098783874,
+        0.0045386326,
+        -0.0028031012,
+        -0.0013954583,
+        -0.0050349277
+      ]
+    },
+    {
+      "case_id": "u20-2-09",
+      "batch": 1,
+      "world_index": 8,
+      "stratum": "10111",
+      "hammer_mass_and_inertia_multiplier": 1.0138224873,
+      "effective_sliding_friction_multiplier": 0.910473139,
+      "nail_offset_xyz_m": [
+        0.00154708075,
+        -0.004951699,
+        -0.0006672593
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0096005929,
+        0.0010624998,
+        0.0179992963,
+        -0.0059697186,
+        -0.0143537186,
+        -0.0101249357
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0074899043,
+        0.0058920744,
+        -0.0037220383,
+        -0.0046817108,
+        0.007039055,
+        0.0093416663
+      ]
+    },
+    {
+      "case_id": "u20-2-10",
+      "batch": 1,
+      "world_index": 9,
+      "stratum": "00010",
+      "hammer_mass_and_inertia_multiplier": 0.9851782722,
+      "effective_sliding_friction_multiplier": 0.9253193524,
+      "nail_offset_xyz_m": [
+        -0.001806285,
+        0.00143389875,
+        -0.0038120659
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0183747802,
+        -0.0077744554,
+        0.0088760853,
+        -0.0105603689,
+        -0.0100960697,
+        -0.0086854339
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0042887683,
+        -0.0013856331,
+        -0.0081936972,
+        -0.0058951899,
+        1.7404e-06,
+        -0.0007115416
+      ]
+    },
+    {
+      "case_id": "u20-2-11",
+      "batch": 1,
+      "world_index": 10,
+      "stratum": "01110",
+      "hammer_mass_and_inertia_multiplier": 0.9823879042,
+      "effective_sliding_friction_multiplier": 1.0487316201,
+      "nail_offset_xyz_m": [
+        0.000763229,
+        -0.001682727,
+        -0.0045613486
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0133818529,
+        0.0181433789,
+        0.015607252,
+        0.0122621264,
+        -0.0124936989,
+        0.0086468443
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0036227502,
+        -0.0084580143,
+        0.0013190817,
+        0.0030026614,
+        0.0001205352,
+        0.0014456872
+      ]
+    },
+    {
+      "case_id": "u20-2-12",
+      "batch": 1,
+      "world_index": 11,
+      "stratum": "11101",
+      "hammer_mass_and_inertia_multiplier": 1.0280209123,
+      "effective_sliding_friction_multiplier": 1.0980975956,
+      "nail_offset_xyz_m": [
+        -0.00096126875,
+        0.00440571625,
+        0.003135628
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0057361663,
+        -0.0019962232,
+        0.0041690719,
+        0.0072223038,
+        -0.0014520623,
+        0.0082352927
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0031100447,
+        -0.0089530488,
+        0.0087970699,
+        -0.0003573961,
+        -0.0019329953,
+        0.0004426165
+      ]
+    },
+    {
+      "case_id": "u20-2-13",
+      "batch": 1,
+      "world_index": 12,
+      "stratum": "01011",
+      "hammer_mass_and_inertia_multiplier": 0.9846507251,
+      "effective_sliding_friction_multiplier": 1.059868485,
+      "nail_offset_xyz_m": [
+        -0.00273187875,
+        0.00133120425,
+        0.0028122252
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0167737657,
+        0.0136476893,
+        -0.0124751042,
+        -0.0034112991,
+        0.0140714976,
+        -0.0196587386
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0088233542,
+        0.0078713908,
+        -0.0095882089,
+        0.0004656997,
+        -0.0015643328,
+        -0.0025944521
+      ]
+    },
+    {
+      "case_id": "u20-2-14",
+      "batch": 1,
+      "world_index": 13,
+      "stratum": "01010",
+      "hammer_mass_and_inertia_multiplier": 0.9571535724,
+      "effective_sliding_friction_multiplier": 1.0440633431,
+      "nail_offset_xyz_m": [
+        0.001248741,
+        0.00283131775,
+        0.0039107263
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0054428436,
+        -0.0122948759,
+        -0.017981435,
+        -0.0064630883,
+        0.0011528441,
+        0.0129673613
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0053168417,
+        0.0009353195,
+        0.0063266527,
+        0.0045415152,
+        0.0003558539,
+        -0.0051940315
+      ]
+    },
+    {
+      "case_id": "u20-2-15",
+      "batch": 1,
+      "world_index": 14,
+      "stratum": "10001",
+      "hammer_mass_and_inertia_multiplier": 1.0045332542,
+      "effective_sliding_friction_multiplier": 0.9513821306,
+      "nail_offset_xyz_m": [
+        0.00284429475,
+        0.00205552075,
+        0.001750784
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0050475339,
+        0.0160701915,
+        0.0097287206,
+        0.0157377283,
+        -0.0102282256,
+        -0.0102565922
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0004343133,
+        -0.0068918769,
+        0.0032078059,
+        -0.000434328,
+        -0.0098249311,
+        -0.0009727614
+      ]
+    },
+    {
+      "case_id": "u20-2-16",
+      "batch": 1,
+      "world_index": 15,
+      "stratum": "11000",
+      "hammer_mass_and_inertia_multiplier": 1.0202597203,
+      "effective_sliding_friction_multiplier": 1.072590267,
+      "nail_offset_xyz_m": [
+        0.00111528725,
+        -0.0012074745,
+        -0.0026124746
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0126107986,
+        -0.0079510921,
+        0.0033340911,
+        0.0045014897,
+        -0.0006105577,
+        -0.0060816816
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0042080935,
+        -0.001643894,
+        0.0080927652,
+        0.0069669402,
+        0.0041173577,
+        -0.0007911353
+      ]
+    },
+    {
+      "case_id": "u20-2-17",
+      "batch": 1,
+      "world_index": 16,
+      "stratum": "00110",
+      "hammer_mass_and_inertia_multiplier": 0.953424888,
+      "effective_sliding_friction_multiplier": 0.95532881,
+      "nail_offset_xyz_m": [
+        0.00450936825,
+        -0.00298605725,
+        0.0014572323
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0062599931,
+        -0.0069922049,
+        -0.004154383,
+        -0.0189720082,
+        -0.003777394,
+        -0.0085387628
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.003192327,
+        0.0051215307,
+        0.0082821748,
+        0.003510649,
+        -0.0001976056,
+        0.0071198632
+      ]
+    },
+    {
+      "case_id": "u20-2-18",
+      "batch": 1,
+      "world_index": 17,
+      "stratum": "11011",
+      "hammer_mass_and_inertia_multiplier": 1.0309177212,
+      "effective_sliding_friction_multiplier": 1.0430762358,
+      "nail_offset_xyz_m": [
+        0.0011800635,
+        0.00357638375,
+        0.0002359027
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0035063023,
+        0.0185570395,
+        0.0090774999,
+        -0.0170481709,
+        0.007445715,
+        0.0095524455
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0074423879,
+        -0.0028859985,
+        0.0067440006,
+        -0.0091732476,
+        0.0082342462,
+        -0.0044977671
+      ]
+    },
+    {
+      "case_id": "u20-2-19",
+      "batch": 1,
+      "world_index": 18,
+      "stratum": "11110",
+      "hammer_mass_and_inertia_multiplier": 1.0114064505,
+      "effective_sliding_friction_multiplier": 1.0708175315,
+      "nail_offset_xyz_m": [
+        -0.00118441675,
+        -0.0043263265,
+        0.0041907157
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0104592774,
+        -0.0014950143,
+        0.0178850104,
+        0.0064272164,
+        -0.0170176012,
+        0.0011095635
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0042756761,
+        -0.0022971633,
+        -0.0050331146,
+        -0.008282175,
+        -0.0017015399,
+        0.0025328976
+      ]
+    },
+    {
+      "case_id": "u20-2-20",
+      "batch": 1,
+      "world_index": 19,
+      "stratum": "11111",
+      "hammer_mass_and_inertia_multiplier": 1.0185765886,
+      "effective_sliding_friction_multiplier": 1.0073817272,
+      "nail_offset_xyz_m": [
+        0.0037493215,
+        -0.001416109,
+        -0.0040105761
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0190787823,
+        -0.0133943012,
+        0.010395577,
+        -0.0061633722,
+        -0.0125799187,
+        0.0119987384
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.00803746,
+        0.0011207476,
+        0.0004312683,
+        0.0047966511,
+        0.0090426969,
+        -0.0064393301
+      ]
+    },
+    {
+      "case_id": "u20-2-21",
+      "batch": 1,
+      "world_index": 20,
+      "stratum": "00100",
+      "hammer_mass_and_inertia_multiplier": 0.9505410994,
+      "effective_sliding_friction_multiplier": 0.9204256981,
+      "nail_offset_xyz_m": [
+        0.0007945445,
+        0.0043183,
+        -0.0025044582
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0109200495,
+        -0.0005250344,
+        -0.0151205428,
+        0.0001516525,
+        -0.0021731381,
+        -0.001408003
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0019339295,
+        -0.0073300892,
+        0.0021794988,
+        -0.0009663837,
+        0.0001432256,
+        -0.0042525532
+      ]
+    },
+    {
+      "case_id": "u20-2-22",
+      "batch": 1,
+      "world_index": 21,
+      "stratum": "00111",
+      "hammer_mass_and_inertia_multiplier": 0.9786113933,
+      "effective_sliding_friction_multiplier": 0.907333488,
+      "nail_offset_xyz_m": [
+        -0.00482891625,
+        -0.003606332,
+        -0.0049234324
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0002202511,
+        0.006877344,
+        -0.017994511,
+        0.0184376167,
+        0.0129282228,
+        -0.0021844733
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0098283048,
+        0.0099851677,
+        0.0012134192,
+        0.0068742304,
+        -0.0071796106,
+        0.0036530106
+      ]
+    },
+    {
+      "case_id": "u20-2-23",
+      "batch": 1,
+      "world_index": 22,
+      "stratum": "11100",
+      "hammer_mass_and_inertia_multiplier": 1.010867201,
+      "effective_sliding_friction_multiplier": 1.0858833008,
+      "nail_offset_xyz_m": [
+        0.003184492,
+        -0.00378218825,
+        0.0043299386
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0075236918,
+        -0.0111619792,
+        -0.0168349631,
+        -0.0026168722,
+        -0.0147789117,
+        0.0062344038
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0011130194,
+        -0.0016307316,
+        0.000962065,
+        -0.005403248,
+        0.0012832112,
+        0.0011117334
+      ]
+    },
+    {
+      "case_id": "u20-2-24",
+      "batch": 1,
+      "world_index": 23,
+      "stratum": "11010",
+      "hammer_mass_and_inertia_multiplier": 1.0299721804,
+      "effective_sliding_friction_multiplier": 1.0982889128,
+      "nail_offset_xyz_m": [
+        0.0034955465,
+        -0.00379183825,
+        0.0016729779
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0191063304,
+        -0.0013427148,
+        -0.0102303181,
+        -0.0169429843,
+        0.0104791798,
+        0.0100589522
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0060704606,
+        -0.0044560998,
+        -0.0033361427,
+        -0.0068614658,
+        -0.0009937003,
+        -0.0038262327
+      ]
+    },
+    {
+      "case_id": "u20-2-25",
+      "batch": 1,
+      "world_index": 24,
+      "stratum": "01000",
+      "hammer_mass_and_inertia_multiplier": 0.9512405521,
+      "effective_sliding_friction_multiplier": 1.0682522726,
+      "nail_offset_xyz_m": [
+        -0.0017618585,
+        0.0022687315,
+        -0.0007419009
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0013546643,
+        0.0099012042,
+        0.0019587214,
+        -0.0063078632,
+        0.0127166669,
+        0.0104186701
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0064831834,
+        0.0070123748,
+        -0.0027676778,
+        0.0085578787,
+        0.0020636661,
+        -0.0079168014
+      ]
+    },
+    {
+      "case_id": "u20-2-26",
+      "batch": 1,
+      "world_index": 25,
+      "stratum": "00101",
+      "hammer_mass_and_inertia_multiplier": 0.9715089514,
+      "effective_sliding_friction_multiplier": 0.9696323955,
+      "nail_offset_xyz_m": [
+        0.00413545125,
+        -0.00270812375,
+        -0.0010121533
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0040765152,
+        -0.0115439306,
+        0.0001759981,
+        0.0160224882,
+        -4.49657e-05,
+        -0.0130162609
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0055056673,
+        -0.0058384375,
+        -0.0094618509,
+        0.0025080597,
+        0.0071646102,
+        -0.0051953889
+      ]
+    },
+    {
+      "case_id": "u20-2-27",
+      "batch": 1,
+      "world_index": 26,
+      "stratum": "01111",
+      "hammer_mass_and_inertia_multiplier": 0.9548534295,
+      "effective_sliding_friction_multiplier": 1.0415535295,
+      "nail_offset_xyz_m": [
+        -0.001929233,
+        -0.00073608475,
+        -0.0041509744
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0002759161,
+        0.0117029592,
+        0.0138168925,
+        6.5455e-06,
+        -0.010853861,
+        0.0179406965
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0063521177,
+        -0.0094747488,
+        0.0049719592,
+        0.000339885,
+        0.003470352,
+        0.0060957162
+      ]
+    },
+    {
+      "case_id": "u20-2-28",
+      "batch": 1,
+      "world_index": 27,
+      "stratum": "10000",
+      "hammer_mass_and_inertia_multiplier": 1.0199680345,
+      "effective_sliding_friction_multiplier": 0.942849058,
+      "nail_offset_xyz_m": [
+        -0.00285766275,
+        0.002568787,
+        0.0025164814
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0053082762,
+        0.0139347167,
+        0.0065866439,
+        -0.0029722701,
+        0.0058540859,
+        -0.0091018965
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0028430501,
+        -0.0072767446,
+        0.0052392362,
+        0.0036088655,
+        -0.0037460428,
+        0.0001354362
+      ]
+    },
+    {
+      "case_id": "u20-2-29",
+      "batch": 1,
+      "world_index": 28,
+      "stratum": "10010",
+      "hammer_mass_and_inertia_multiplier": 1.0008590834,
+      "effective_sliding_friction_multiplier": 0.9539729237,
+      "nail_offset_xyz_m": [
+        -0.00377363875,
+        -0.000721113,
+        -0.0026245526
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0164587236,
+        0.0010467059,
+        0.0061013372,
+        -0.0123157195,
+        -0.0047135605,
+        0.0180903579
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.000395148,
+        0.0067899968,
+        0.0085898161,
+        0.0056867088,
+        0.0003392418,
+        -0.0082252514
+      ]
+    },
+    {
+      "case_id": "u20-2-30",
+      "batch": 1,
+      "world_index": 29,
+      "stratum": "10110",
+      "hammer_mass_and_inertia_multiplier": 1.045614269,
+      "effective_sliding_friction_multiplier": 0.9341818902,
+      "nail_offset_xyz_m": [
+        0.0025936345,
+        0.0044364025,
+        0.0014330405
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0149019775,
+        0.0197103824,
+        0.0094081974,
+        -0.00747768,
+        0.0173976989,
+        0.011359809
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0023457697,
+        -0.0056617541,
+        0.0035507227,
+        0.0023815143,
+        -0.0032141881,
+        0.0043336776
+      ]
+    },
+    {
+      "case_id": "u20-2-31",
+      "batch": 1,
+      "world_index": 30,
+      "stratum": "10011",
+      "hammer_mass_and_inertia_multiplier": 1.0237962301,
+      "effective_sliding_friction_multiplier": 0.9275014567,
+      "nail_offset_xyz_m": [
+        0.000852492,
+        0.000491166,
+        -0.0004365401
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0035353676,
+        0.0143135835,
+        -0.0133025086,
+        -0.0166996389,
+        0.0191418496,
+        1.72857e-05
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0090685463,
+        0.0074501852,
+        0.0012068057,
+        -0.0044540777,
+        0.0074764043,
+        0.0074156615
+      ]
+    },
+    {
+      "case_id": "u20-2-32",
+      "batch": 1,
+      "world_index": 31,
+      "stratum": "01100",
+      "hammer_mass_and_inertia_multiplier": 0.9896191263,
+      "effective_sliding_friction_multiplier": 1.0620209747,
+      "nail_offset_xyz_m": [
+        -0.00449820625,
+        0.0002341475,
+        -0.0045567259
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0063043463,
+        -5.49343e-05,
+        -0.0121187365,
+        -0.0120805522,
+        0.0171127123,
+        -0.0177086201
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0022363034,
+        -0.0025940977,
+        0.0070520464,
+        0.0003033833,
+        -0.0059784875,
+        0.0022953863
+      ]
+    },
+    {
+      "case_id": "u20-3-01",
+      "batch": 2,
+      "world_index": 0,
+      "stratum": "10010",
+      "hammer_mass_and_inertia_multiplier": 1.0103553268,
+      "effective_sliding_friction_multiplier": 0.9374066912,
+      "nail_offset_xyz_m": [
+        0.0005149955,
+        -0.00076943825,
+        0.0005082944
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0161533044,
+        0.0175799132,
+        0.0186082089,
+        0.0029520988,
+        0.0149434592,
+        -0.0091254953
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.004165187,
+        0.0054797733,
+        -0.005021335,
+        0.0020480473,
+        -0.0014053182,
+        -0.0082264048
+      ]
+    },
+    {
+      "case_id": "u20-3-02",
+      "batch": 2,
+      "world_index": 1,
+      "stratum": "10110",
+      "hammer_mass_and_inertia_multiplier": 1.0113343397,
+      "effective_sliding_friction_multiplier": 0.9234790221,
+      "nail_offset_xyz_m": [
+        -0.00399949525,
+        -0.0012757895,
+        0.0033515536
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0061215591,
+        0.0182615473,
+        -0.0182379743,
+        0.0191605226,
+        -0.0107504218,
+        0.0149068217
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.005964536,
+        -0.0022290202,
+        0.0085543277,
+        0.0031112448,
+        -0.0025435268,
+        -0.0023337726
+      ]
+    },
+    {
+      "case_id": "u20-3-03",
+      "batch": 2,
+      "world_index": 2,
+      "stratum": "00100",
+      "hammer_mass_and_inertia_multiplier": 0.9662278258,
+      "effective_sliding_friction_multiplier": 0.9066350602,
+      "nail_offset_xyz_m": [
+        0.00418814425,
+        0.00093775425,
+        -0.000235031
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0103737272,
+        0.01184712,
+        -0.0101776842,
+        0.004070276,
+        -0.0134539483,
+        -0.0108686419
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0062406425,
+        -0.0056477716,
+        -0.0010969992,
+        -0.0081992668,
+        0.0069633363,
+        0.003906702
+      ]
+    },
+    {
+      "case_id": "u20-3-04",
+      "batch": 2,
+      "world_index": 3,
+      "stratum": "10001",
+      "hammer_mass_and_inertia_multiplier": 1.0102038385,
+      "effective_sliding_friction_multiplier": 0.9406591033,
+      "nail_offset_xyz_m": [
+        -0.000325245,
+        0.00035510375,
+        -0.0015203556
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.006404691,
+        0.0003181268,
+        0.0080388778,
+        -0.0061582441,
+        -0.0015432889,
+        -0.003791294
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0082540609,
+        0.0027509043,
+        0.0091554421,
+        -0.002958297,
+        -0.0098939402,
+        0.0073946441
+      ]
+    },
+    {
+      "case_id": "u20-3-05",
+      "batch": 2,
+      "world_index": 4,
+      "stratum": "10000",
+      "hammer_mass_and_inertia_multiplier": 1.0171450215,
+      "effective_sliding_friction_multiplier": 0.9474473888,
+      "nail_offset_xyz_m": [
+        0.0033306215,
+        -0.001533642,
+        -0.0032318792
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0081663119,
+        -0.0118145418,
+        -0.0107988277,
+        0.000247139,
+        -0.0097888892,
+        0.0093915382
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0078516361,
+        0.006591718,
+        0.0069050251,
+        0.0056225477,
+        -0.0034732471,
+        0.0048666088
+      ]
+    },
+    {
+      "case_id": "u20-3-06",
+      "batch": 2,
+      "world_index": 5,
+      "stratum": "01101",
+      "hammer_mass_and_inertia_multiplier": 0.9844296149,
+      "effective_sliding_friction_multiplier": 1.0097962828,
+      "nail_offset_xyz_m": [
+        0.004881632,
+        0.00255131425,
+        -0.0016250541
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0068650487,
+        0.0029217385,
+        0.0001532979,
+        -0.0051348078,
+        -0.0152135753,
+        0.0138503318
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0012761392,
+        0.0085929548,
+        -0.0054223019,
+        0.0018231638,
+        -0.0066975474,
+        -0.0096874159
+      ]
+    },
+    {
+      "case_id": "u20-3-07",
+      "batch": 2,
+      "world_index": 6,
+      "stratum": "00011",
+      "hammer_mass_and_inertia_multiplier": 0.9986231518,
+      "effective_sliding_friction_multiplier": 0.91955512,
+      "nail_offset_xyz_m": [
+        -0.00288066825,
+        -0.003409001,
+        0.0027026398
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0162814552,
+        -0.0130694602,
+        0.0192098825,
+        0.0132745778,
+        0.006706253,
+        -0.0024873042
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0017441224,
+        0.0070564389,
+        0.0093373768,
+        0.0083424856,
+        0.0059030061,
+        0.0077648216
+      ]
+    },
+    {
+      "case_id": "u20-3-08",
+      "batch": 2,
+      "world_index": 7,
+      "stratum": "10101",
+      "hammer_mass_and_inertia_multiplier": 1.044255588,
+      "effective_sliding_friction_multiplier": 0.9756590094,
+      "nail_offset_xyz_m": [
+        0.00403882475,
+        0.0014794125,
+        0.0003276127
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0024315751,
+        0.0080423379,
+        0.0040861524,
+        0.0081252034,
+        0.0103420721,
+        0.0167996106
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0034529862,
+        -0.0077804608,
+        -0.0092548199,
+        0.0058515828,
+        -0.0072783623,
+        0.0063682467
+      ]
+    },
+    {
+      "case_id": "u20-3-09",
+      "batch": 2,
+      "world_index": 8,
+      "stratum": "00001",
+      "hammer_mass_and_inertia_multiplier": 0.9644466525,
+      "effective_sliding_friction_multiplier": 0.9359787295,
+      "nail_offset_xyz_m": [
+        -0.000391839,
+        0.00274144,
+        0.0013934477
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0159107021,
+        -0.009652403,
+        0.0063037116,
+        0.0068690698,
+        0.0023262596,
+        0.0023909051
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0070910255,
+        0.0047850361,
+        0.0020362129,
+        0.0048793608,
+        -0.009023647,
+        -0.002283623
+      ]
+    },
+    {
+      "case_id": "u20-3-10",
+      "batch": 2,
+      "world_index": 9,
+      "stratum": "11111",
+      "hammer_mass_and_inertia_multiplier": 1.0383597849,
+      "effective_sliding_friction_multiplier": 1.0192773942,
+      "nail_offset_xyz_m": [
+        0.0019072515,
+        -0.00440540975,
+        -0.0014410081
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0140767044,
+        0.0180989939,
+        0.0185260164,
+        -0.0046254356,
+        0.012468559,
+        0.0192585919
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0045331284,
+        0.0047953418,
+        0.006914017,
+        -0.0038788153,
+        0.0021523875,
+        0.0094758803
+      ]
+    },
+    {
+      "case_id": "u20-3-11",
+      "batch": 2,
+      "world_index": 10,
+      "stratum": "00101",
+      "hammer_mass_and_inertia_multiplier": 0.9570726864,
+      "effective_sliding_friction_multiplier": 0.9995914389,
+      "nail_offset_xyz_m": [
+        -0.00094821225,
+        -0.00417941825,
+        -0.004161193
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0096293962,
+        -0.0156650071,
+        0.006980714,
+        -0.0151677155,
+        -0.003691345,
+        0.0111122241
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0014911435,
+        -0.0089031217,
+        0.0042248982,
+        0.0080413725,
+        -0.008664141,
+        -0.009347613
+      ]
+    },
+    {
+      "case_id": "u20-3-12",
+      "batch": 2,
+      "world_index": 11,
+      "stratum": "01111",
+      "hammer_mass_and_inertia_multiplier": 0.9865764519,
+      "effective_sliding_friction_multiplier": 1.0023623545,
+      "nail_offset_xyz_m": [
+        -0.004655718,
+        0.003043356,
+        0.0003829444
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0190711966,
+        -0.0013987492,
+        0.0193110043,
+        -0.0104704936,
+        -0.0012862736,
+        -0.0028879331
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0002583377,
+        0.0046087163,
+        0.0057058169,
+        0.0095787818,
+        -0.0033732103,
+        -0.0056364596
+      ]
+    },
+    {
+      "case_id": "u20-3-13",
+      "batch": 2,
+      "world_index": 12,
+      "stratum": "01110",
+      "hammer_mass_and_inertia_multiplier": 0.9586351779,
+      "effective_sliding_friction_multiplier": 1.0658531956,
+      "nail_offset_xyz_m": [
+        0.004299906,
+        0.0035904545,
+        -0.0027058147
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0071188649,
+        0.0134798942,
+        -0.019899139,
+        0.0022260077,
+        -0.0052524603,
+        0.0006694247
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0052478307,
+        -0.0027975389,
+        -0.0031017611,
+        0.0061050766,
+        0.0038840363,
+        0.0083019589
+      ]
+    },
+    {
+      "case_id": "u20-3-14",
+      "batch": 2,
+      "world_index": 13,
+      "stratum": "01011",
+      "hammer_mass_and_inertia_multiplier": 0.957852451,
+      "effective_sliding_friction_multiplier": 1.0672483432,
+      "nail_offset_xyz_m": [
+        0.00149252375,
+        -0.003101132,
+        -0.0019165955
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0184102063,
+        0.0165180055,
+        0.0175008934,
+        0.0112215863,
+        0.0147242397,
+        -0.0042428983
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.008361931,
+        0.0060515918,
+        -0.0022577733,
+        -0.0021427971,
+        -0.0092864653,
+        0.0078747801
+      ]
+    },
+    {
+      "case_id": "u20-3-15",
+      "batch": 2,
+      "world_index": 14,
+      "stratum": "11001",
+      "hammer_mass_and_inertia_multiplier": 1.039492611,
+      "effective_sliding_friction_multiplier": 1.0560615997,
+      "nail_offset_xyz_m": [
+        -0.0007917135,
+        -0.00085289425,
+        0.002960903
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0117188654,
+        -0.004291956,
+        -0.0174765461,
+        -0.0031332824,
+        0.0074054083,
+        0.009903051
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.003036901,
+        0.0026158965,
+        0.0007405304,
+        0.0071479419,
+        -0.0024918314,
+        -0.0092715974
+      ]
+    },
+    {
+      "case_id": "u20-3-16",
+      "batch": 2,
+      "world_index": 15,
+      "stratum": "11110",
+      "hammer_mass_and_inertia_multiplier": 1.0384488085,
+      "effective_sliding_friction_multiplier": 1.0246767399,
+      "nail_offset_xyz_m": [
+        0.00272850875,
+        -0.00188938325,
+        0.0047604896
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0016778469,
+        -0.012369117,
+        0.0179084511,
+        0.0197048009,
+        0.0169961022,
+        -0.0046101973
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0035397852,
+        -0.0071803314,
+        -0.0088756213,
+        0.0014534046,
+        -0.0080887655,
+        -0.0072669845
+      ]
+    },
+    {
+      "case_id": "u20-3-17",
+      "batch": 2,
+      "world_index": 16,
+      "stratum": "01000",
+      "hammer_mass_and_inertia_multiplier": 0.9601703506,
+      "effective_sliding_friction_multiplier": 1.0855694815,
+      "nail_offset_xyz_m": [
+        -0.0008042,
+        0.00372791025,
+        -0.0039466557
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0174506877,
+        0.0124343929,
+        -0.0024555914,
+        0.0110531314,
+        0.0114424385,
+        -0.0029588766
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0050986153,
+        -0.0076530655,
+        0.005990734,
+        0.0051820687,
+        -0.0022305625,
+        -0.0048040935
+      ]
+    },
+    {
+      "case_id": "u20-3-18",
+      "batch": 2,
+      "world_index": 17,
+      "stratum": "11100",
+      "hammer_mass_and_inertia_multiplier": 1.0288505004,
+      "effective_sliding_friction_multiplier": 1.0003919387,
+      "nail_offset_xyz_m": [
+        0.00492360725,
+        0.00326730225,
+        0.0047241925
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0087666798,
+        -0.0025646323,
+        0.000425384,
+        -0.0102889224,
+        -0.010608406,
+        0.0030056088
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0024292471,
+        0.0052610456,
+        -0.0066830949,
+        0.0085022633,
+        0.0037824862,
+        -0.0087708585
+      ]
+    },
+    {
+      "case_id": "u20-3-19",
+      "batch": 2,
+      "world_index": 18,
+      "stratum": "11010",
+      "hammer_mass_and_inertia_multiplier": 1.0202322657,
+      "effective_sliding_friction_multiplier": 1.0653443374,
+      "nail_offset_xyz_m": [
+        -0.00108050775,
+        0.003088177,
+        0.0002082681
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0016899475,
+        0.0199774793,
+        -0.0014216398,
+        -0.0097140937,
+        0.005685675,
+        0.0018381828
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.000828339,
+        0.0073536567,
+        0.0031941229,
+        -0.0047001317,
+        -0.0004705077,
+        -0.0023316316
+      ]
+    },
+    {
+      "case_id": "u20-3-20",
+      "batch": 2,
+      "world_index": 19,
+      "stratum": "00010",
+      "hammer_mass_and_inertia_multiplier": 0.9990304418,
+      "effective_sliding_friction_multiplier": 0.9538749977,
+      "nail_offset_xyz_m": [
+        0.0017385365,
+        0.0027254935,
+        0.0028482824
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0124090407,
+        -0.0143398321,
+        -0.0152560451,
+        0.0186185585,
+        0.009249154,
+        -0.0184813728
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0062128587,
+        0.0054359736,
+        -0.0012203567,
+        -0.0079664073,
+        -0.0041763279,
+        0.0059905117
+      ]
+    },
+    {
+      "case_id": "u20-3-21",
+      "batch": 2,
+      "world_index": 20,
+      "stratum": "00110",
+      "hammer_mass_and_inertia_multiplier": 0.9664583368,
+      "effective_sliding_friction_multiplier": 0.9508481101,
+      "nail_offset_xyz_m": [
+        -0.0047476375,
+        -0.004227607,
+        -0.0013389871
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0173650242,
+        -0.0097236557,
+        -0.0176332874,
+        0.019607925,
+        0.0104286773,
+        0.0028562871
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0028526862,
+        0.0065767925,
+        -0.0014434929,
+        0.0012352543,
+        0.0031974769,
+        0.0041063414
+      ]
+    },
+    {
+      "case_id": "u20-3-22",
+      "batch": 2,
+      "world_index": 21,
+      "stratum": "01100",
+      "hammer_mass_and_inertia_multiplier": 0.9957824589,
+      "effective_sliding_friction_multiplier": 1.0745819131,
+      "nail_offset_xyz_m": [
+        -0.00094415675,
+        0.00207851325,
+        -0.0048415493
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0055804937,
+        0.002503065,
+        0.0004266155,
+        0.0075496664,
+        0.005494792,
+        0.003863391
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.006343113,
+        -0.0050651733,
+        0.0017193284,
+        -0.0035817624,
+        -0.0088281879,
+        0.0065811616
+      ]
+    },
+    {
+      "case_id": "u20-3-23",
+      "batch": 2,
+      "world_index": 22,
+      "stratum": "01001",
+      "hammer_mass_and_inertia_multiplier": 0.9842318664,
+      "effective_sliding_friction_multiplier": 1.0730707605,
+      "nail_offset_xyz_m": [
+        0.00338099325,
+        -0.0023049685,
+        0.0017651178
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.003257855,
+        -0.0032974125,
+        0.0009539738,
+        0.0064037531,
+        0.0014122879,
+        -0.0085546717
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0006670953,
+        0.0097280798,
+        -0.0078001268,
+        -0.0022313138,
+        -0.0054645908,
+        -0.0083241712
+      ]
+    },
+    {
+      "case_id": "u20-3-24",
+      "batch": 2,
+      "world_index": 23,
+      "stratum": "11101",
+      "hammer_mass_and_inertia_multiplier": 1.0081069836,
+      "effective_sliding_friction_multiplier": 1.0771320726,
+      "nail_offset_xyz_m": [
+        -0.004040179,
+        -0.0029830595,
+        -0.0011444633
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0128512313,
+        -0.0077327922,
+        0.0165552187,
+        -0.0157066759,
+        -0.0151155106,
+        -0.0085788414
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0092310419,
+        -0.0037999789,
+        -0.0013405499,
+        -0.0081394965,
+        0.0083654,
+        0.0044581113
+      ]
+    },
+    {
+      "case_id": "u20-3-25",
+      "batch": 2,
+      "world_index": 24,
+      "stratum": "10011",
+      "hammer_mass_and_inertia_multiplier": 1.0333293843,
+      "effective_sliding_friction_multiplier": 0.9631920257,
+      "nail_offset_xyz_m": [
+        -0.0022238705,
+        0.001444545,
+        0.003323719
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0189884388,
+        0.0190074726,
+        -0.0160581357,
+        0.0013322305,
+        0.0086959058,
+        -0.0038007667
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0090363707,
+        0.0098747348,
+        0.0076709942,
+        0.0077864312,
+        -0.0020090378,
+        -0.006590675
+      ]
+    },
+    {
+      "case_id": "u20-3-26",
+      "batch": 2,
+      "world_index": 25,
+      "stratum": "01010",
+      "hammer_mass_and_inertia_multiplier": 0.9964057755,
+      "effective_sliding_friction_multiplier": 1.0975671207,
+      "nail_offset_xyz_m": [
+        -0.000628782,
+        -0.00321670325,
+        0.0038841317
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0183944157,
+        -0.0043228541,
+        0.0070596642,
+        -0.0176247092,
+        -0.0020062046,
+        0.0190022021
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0010228012,
+        -0.0056243394,
+        -0.0011413452,
+        -0.0040778451,
+        -0.0016289809,
+        -0.0032675811
+      ]
+    },
+    {
+      "case_id": "u20-3-27",
+      "batch": 2,
+      "world_index": 26,
+      "stratum": "00111",
+      "hammer_mass_and_inertia_multiplier": 0.9536578943,
+      "effective_sliding_friction_multiplier": 0.9557736314,
+      "nail_offset_xyz_m": [
+        0.00250778875,
+        6.404875e-05,
+        -0.004877322
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0025910736,
+        0.0126532509,
+        0.0128299271,
+        0.0161254831,
+        -0.0157067051,
+        0.0190334335
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0005062705,
+        -0.0057254582,
+        0.0030259089,
+        0.0045730769,
+        0.0090268846,
+        -0.0048126974
+      ]
+    },
+    {
+      "case_id": "u20-3-28",
+      "batch": 2,
+      "world_index": 27,
+      "stratum": "11011",
+      "hammer_mass_and_inertia_multiplier": 1.03051682,
+      "effective_sliding_friction_multiplier": 1.0204914528,
+      "nail_offset_xyz_m": [
+        0.0030359615,
+        -0.000590766,
+        0.0035794059
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0115232076,
+        0.0091225047,
+        -0.0197081292,
+        0.0014755364,
+        0.0052379709,
+        -0.0198608245
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.008319804,
+        0.006241192,
+        0.0088115466,
+        -0.0094474695,
+        -0.0038870581,
+        -0.0085942443
+      ]
+    },
+    {
+      "case_id": "u20-3-29",
+      "batch": 2,
+      "world_index": 28,
+      "stratum": "10100",
+      "hammer_mass_and_inertia_multiplier": 1.0115536803,
+      "effective_sliding_friction_multiplier": 0.9597981019,
+      "nail_offset_xyz_m": [
+        0.004052713,
+        0.00038721925,
+        -0.0048563119
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0054110892,
+        -0.0062920704,
+        -0.0101467612,
+        -0.0157738266,
+        -0.0080896914,
+        0.0003059619
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0010085706,
+        -0.0054891403,
+        -0.0037463189,
+        0.0042088769,
+        0.0064272656,
+        -0.008054448
+      ]
+    },
+    {
+      "case_id": "u20-3-30",
+      "batch": 2,
+      "world_index": 29,
+      "stratum": "00000",
+      "hammer_mass_and_inertia_multiplier": 0.9815885347,
+      "effective_sliding_friction_multiplier": 0.9610425471,
+      "nail_offset_xyz_m": [
+        -0.00235379,
+        0.0015898995,
+        0.00087342
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0038128577,
+        0.0070436343,
+        -0.0057976132,
+        0.0088189846,
+        0.0035539418,
+        -0.0155868991
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0080061493,
+        0.0014807591,
+        0.0068057852,
+        0.0061049717,
+        -0.0038583185,
+        0.006644573
+      ]
+    },
+    {
+      "case_id": "u20-3-31",
+      "batch": 2,
+      "world_index": 30,
+      "stratum": "11000",
+      "hammer_mass_and_inertia_multiplier": 1.0467549747,
+      "effective_sliding_friction_multiplier": 1.0116586469,
+      "nail_offset_xyz_m": [
+        0.00135497775,
+        -0.002759186,
+        -0.0023953053
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0091208571,
+        -0.0049627944,
+        -0.0152808114,
+        -0.0047296685,
+        -0.0123488222,
+        -0.0084702257
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0012389844,
+        0.0038596586,
+        -0.0046427602,
+        0.0065494022,
+        0.0008249757,
+        0.0040304358
+      ]
+    },
+    {
+      "case_id": "u20-3-32",
+      "batch": 2,
+      "world_index": 31,
+      "stratum": "10111",
+      "hammer_mass_and_inertia_multiplier": 1.014641548,
+      "effective_sliding_friction_multiplier": 0.9028769402,
+      "nail_offset_xyz_m": [
+        0.00459106575,
+        -0.0005346395,
+        0.0033420967
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0109146649,
+        0.0091952919,
+        -0.0129020309,
+        -0.0012114224,
+        0.0058266563,
+        -0.0184385584
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.001682338,
+        -0.0022654942,
+        0.0055331761,
+        -0.0001879713,
+        -0.0096647559,
+        -0.0062100581
+      ]
+    },
+    {
+      "case_id": "u20-4-01",
+      "batch": 3,
+      "world_index": 0,
+      "stratum": "00011",
+      "hammer_mass_and_inertia_multiplier": 0.9846217772,
+      "effective_sliding_friction_multiplier": 0.9526178192,
+      "nail_offset_xyz_m": [
+        -0.00125034275,
+        0.0009638985,
+        0.0005079142
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0031723988,
+        0.0120996774,
+        0.0063207594,
+        -0.0191391416,
+        -0.0021378406,
+        0.0076205891
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0018734283,
+        0.0085966347,
+        -0.0005368433,
+        -0.0044509549,
+        0.009942349,
+        -0.0095380644
+      ]
+    },
+    {
+      "case_id": "u20-4-02",
+      "batch": 3,
+      "world_index": 1,
+      "stratum": "00110",
+      "hammer_mass_and_inertia_multiplier": 0.9612599795,
+      "effective_sliding_friction_multiplier": 0.9424304745,
+      "nail_offset_xyz_m": [
+        0.00090859175,
+        0.004247082,
+        0.0027152314
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0005017956,
+        -0.0173931502,
+        -0.0038735445,
+        -0.0090219449,
+        -0.0178925608,
+        0.0052378845
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0022713246,
+        0.0002402023,
+        -0.0049493256,
+        -0.0018748021,
+        0.0081385479,
+        0.0029326965
+      ]
+    },
+    {
+      "case_id": "u20-4-03",
+      "batch": 3,
+      "world_index": 2,
+      "stratum": "10010",
+      "hammer_mass_and_inertia_multiplier": 1.0197504381,
+      "effective_sliding_friction_multiplier": 0.9406447424,
+      "nail_offset_xyz_m": [
+        -0.003387882,
+        0.00138451025,
+        -0.0006499291
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.017872893,
+        -0.0101692226,
+        0.0014790988,
+        0.0141321128,
+        -0.0009343726,
+        0.0149614415
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0076547504,
+        0.0010176931,
+        0.008186529,
+        0.0016690425,
+        0.0065132661,
+        0.0053654312
+      ]
+    },
+    {
+      "case_id": "u20-4-04",
+      "batch": 3,
+      "world_index": 3,
+      "stratum": "11010",
+      "hammer_mass_and_inertia_multiplier": 1.0379486667,
+      "effective_sliding_friction_multiplier": 1.0830223299,
+      "nail_offset_xyz_m": [
+        0.00382547,
+        0.0012546425,
+        0.0008688486
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0158566927,
+        0.0069936894,
+        -0.0042416841,
+        -0.0193562982,
+        0.0198688373,
+        -0.0154908144
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0082586355,
+        -0.0043146142,
+        -0.0032745296,
+        -0.0064619252,
+        0.0004286452,
+        -0.00468114
+      ]
+    },
+    {
+      "case_id": "u20-4-05",
+      "batch": 3,
+      "world_index": 4,
+      "stratum": "10011",
+      "hammer_mass_and_inertia_multiplier": 1.0100216189,
+      "effective_sliding_friction_multiplier": 0.9908352463,
+      "nail_offset_xyz_m": [
+        0.00167879525,
+        -0.00273110325,
+        0.0010394834
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0121797274,
+        -0.0004889148,
+        0.0106713965,
+        -0.0063021938,
+        -0.0199266628,
+        -0.0184523571
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0082298093,
+        -0.0056072327,
+        0.009607711,
+        0.0047585787,
+        -0.0030451268,
+        0.0077647325
+      ]
+    },
+    {
+      "case_id": "u20-4-06",
+      "batch": 3,
+      "world_index": 5,
+      "stratum": "00101",
+      "hammer_mass_and_inertia_multiplier": 0.9854374305,
+      "effective_sliding_friction_multiplier": 0.9966601327,
+      "nail_offset_xyz_m": [
+        -0.00428091825,
+        0.00249446875,
+        -0.0009766122
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0040309385,
+        -0.0083784323,
+        0.0169021373,
+        -0.0051854108,
+        -0.0017995071,
+        0.0163033848
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0091711353,
+        0.0004691147,
+        -0.0004190791,
+        0.0029022708,
+        0.0037008474,
+        0.003981942
+      ]
+    },
+    {
+      "case_id": "u20-4-07",
+      "batch": 3,
+      "world_index": 6,
+      "stratum": "01001",
+      "hammer_mass_and_inertia_multiplier": 0.9813817448,
+      "effective_sliding_friction_multiplier": 1.039093555,
+      "nail_offset_xyz_m": [
+        -0.0003088715,
+        0.002313853,
+        0.001841987
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.005271793,
+        0.0166280578,
+        0.0110563929,
+        0.0091997691,
+        0.0131087032,
+        -0.0083046164
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0082328921,
+        -0.008451647,
+        0.0049384753,
+        0.0091859687,
+        0.0038302138,
+        -0.003240864
+      ]
+    },
+    {
+      "case_id": "u20-4-08",
+      "batch": 3,
+      "world_index": 7,
+      "stratum": "00111",
+      "hammer_mass_and_inertia_multiplier": 0.9656248971,
+      "effective_sliding_friction_multiplier": 0.9733658777,
+      "nail_offset_xyz_m": [
+        -0.00416330475,
+        0.00342282325,
+        2.29432e-05
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0034356546,
+        0.0062200577,
+        0.0048931202,
+        -0.0150497284,
+        -0.0021680732,
+        -0.0185124436
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0092192756,
+        -0.005250226,
+        -0.0016073081,
+        -0.0062115987,
+        -0.0051648768,
+        -0.0076021634
+      ]
+    },
+    {
+      "case_id": "u20-4-09",
+      "batch": 3,
+      "world_index": 8,
+      "stratum": "00010",
+      "hammer_mass_and_inertia_multiplier": 0.9873443339,
+      "effective_sliding_friction_multiplier": 0.9458169668,
+      "nail_offset_xyz_m": [
+        -0.001965634,
+        -0.002195759,
+        -0.0031526481
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0180838561,
+        0.0012188185,
+        0.0009523303,
+        -0.0062350405,
+        0.0142865572,
+        0.0130981423
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0039530881,
+        0.0079714234,
+        -0.0025746189,
+        0.0076811419,
+        0.005873813,
+        -0.0086868772
+      ]
+    },
+    {
+      "case_id": "u20-4-10",
+      "batch": 3,
+      "world_index": 9,
+      "stratum": "10100",
+      "hammer_mass_and_inertia_multiplier": 1.0059655194,
+      "effective_sliding_friction_multiplier": 0.9310072337,
+      "nail_offset_xyz_m": [
+        0.00248163725,
+        -0.00300160775,
+        0.0049804399
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0067420048,
+        0.0171627861,
+        0.0117788719,
+        -0.0042128463,
+        -0.0123972631,
+        -0.0013409054
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0011628493,
+        -0.0029233282,
+        0.0031673984,
+        -0.0080527613,
+        0.0011931486,
+        0.0018348693
+      ]
+    },
+    {
+      "case_id": "u20-4-11",
+      "batch": 3,
+      "world_index": 10,
+      "stratum": "01000",
+      "hammer_mass_and_inertia_multiplier": 0.991366472,
+      "effective_sliding_friction_multiplier": 1.0540404152,
+      "nail_offset_xyz_m": [
+        -0.00078815275,
+        -0.00389443625,
+        -0.0024016629
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0046782353,
+        0.0157707026,
+        -0.0112315878,
+        -0.0032563613,
+        0.0087137236,
+        -0.0015345092
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.004145106,
+        0.0062068959,
+        -0.0046966332,
+        -0.0074670219,
+        0.0050716999,
+        0.0008611854
+      ]
+    },
+    {
+      "case_id": "u20-4-12",
+      "batch": 3,
+      "world_index": 11,
+      "stratum": "00100",
+      "hammer_mass_and_inertia_multiplier": 0.983943237,
+      "effective_sliding_friction_multiplier": 0.9983424765,
+      "nail_offset_xyz_m": [
+        -0.000357814,
+        -0.00414387275,
+        -0.0010276646
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.012876108,
+        0.0119854343,
+        0.0136907428,
+        -0.0019627779,
+        0.0143716186,
+        -0.0079149361
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0041800462,
+        0.0036542426,
+        0.0030529075,
+        0.007813716,
+        0.0033598884,
+        0.0061867486
+      ]
+    },
+    {
+      "case_id": "u20-4-13",
+      "batch": 3,
+      "world_index": 12,
+      "stratum": "11110",
+      "hammer_mass_and_inertia_multiplier": 1.0233490253,
+      "effective_sliding_friction_multiplier": 1.0841607832,
+      "nail_offset_xyz_m": [
+        0.00467634225,
+        0.00407113075,
+        7.30144e-05
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0057381777,
+        0.0099840332,
+        -0.0033594823,
+        -0.017851577,
+        -0.0061243426,
+        -0.0047251087
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0007317872,
+        -0.0015516449,
+        -0.0004875938,
+        -0.0022586704,
+        -0.0006772122,
+        -0.0059117598
+      ]
+    },
+    {
+      "case_id": "u20-4-14",
+      "batch": 3,
+      "world_index": 13,
+      "stratum": "01011",
+      "hammer_mass_and_inertia_multiplier": 0.976935686,
+      "effective_sliding_friction_multiplier": 1.0383381743,
+      "nail_offset_xyz_m": [
+        -0.003090977,
+        0.00380543225,
+        0.0035881691
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0006369816,
+        0.0047719371,
+        0.0140901999,
+        0.0169862554,
+        -0.0070773371,
+        -0.0179982863
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0039722053,
+        -0.0071095965,
+        -0.0010565271,
+        -0.0005970358,
+        0.0094287484,
+        0.0045384149
+      ]
+    },
+    {
+      "case_id": "u20-4-15",
+      "batch": 3,
+      "world_index": 14,
+      "stratum": "01010",
+      "hammer_mass_and_inertia_multiplier": 0.9649862114,
+      "effective_sliding_friction_multiplier": 1.0660424714,
+      "nail_offset_xyz_m": [
+        -0.00101066325,
+        0.0014800635,
+        -0.0004163594
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0149471567,
+        0.0103067782,
+        0.0031725957,
+        0.0175543794,
+        -0.018133072,
+        0.0077756646
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0040429143,
+        0.0023413987,
+        -0.0071104613,
+        -0.0001566546,
+        0.0058868443,
+        -0.0005576076
+      ]
+    },
+    {
+      "case_id": "u20-4-16",
+      "batch": 3,
+      "world_index": 15,
+      "stratum": "00001",
+      "hammer_mass_and_inertia_multiplier": 0.9678830303,
+      "effective_sliding_friction_multiplier": 0.9980499512,
+      "nail_offset_xyz_m": [
+        -0.0033695045,
+        0.00023003225,
+        0.0013563903
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0022465904,
+        -0.0113466231,
+        -0.01116023,
+        -0.0057379638,
+        -0.0135069367,
+        -6.75377e-05
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0068085467,
+        0.0006274924,
+        0.0068765888,
+        -0.0099692005,
+        0.0017267204,
+        -0.0051586767
+      ]
+    },
+    {
+      "case_id": "u20-4-17",
+      "batch": 3,
+      "world_index": 16,
+      "stratum": "11101",
+      "hammer_mass_and_inertia_multiplier": 1.0115840155,
+      "effective_sliding_friction_multiplier": 1.0620342322,
+      "nail_offset_xyz_m": [
+        -0.00202504325,
+        0.00489753375,
+        -0.004067368
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.00143655,
+        0.0065399411,
+        0.0055886803,
+        -0.008509422,
+        -0.0032623832,
+        0.0168869168
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0040334763,
+        -0.0097016419,
+        0.0037210944,
+        -0.0065584208,
+        0.0054774308,
+        0.0029563577
+      ]
+    },
+    {
+      "case_id": "u20-4-18",
+      "batch": 3,
+      "world_index": 17,
+      "stratum": "01110",
+      "hammer_mass_and_inertia_multiplier": 0.9678488065,
+      "effective_sliding_friction_multiplier": 1.0737952401,
+      "nail_offset_xyz_m": [
+        0.00449166975,
+        0.0008712235,
+        0.0024123135
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0085777612,
+        -0.0172264525,
+        0.0026257029,
+        -0.0197146121,
+        0.0033297553,
+        -0.0073624841
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0079989906,
+        -0.0023061601,
+        -0.007427455,
+        -0.0008266739,
+        -0.0051564008,
+        -0.0043207061
+      ]
+    },
+    {
+      "case_id": "u20-4-19",
+      "batch": 3,
+      "world_index": 18,
+      "stratum": "10001",
+      "hammer_mass_and_inertia_multiplier": 1.0178364435,
+      "effective_sliding_friction_multiplier": 0.9753005439,
+      "nail_offset_xyz_m": [
+        -0.00249262075,
+        -0.00186439125,
+        -0.0026614092
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0111417207,
+        0.0001872425,
+        -0.0006257998,
+        0.0009315052,
+        0.0082646097,
+        0.0170098607
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.003419029,
+        -0.0071031459,
+        -0.0063034208,
+        -0.0090545825,
+        0.0012581786,
+        -0.0001340212
+      ]
+    },
+    {
+      "case_id": "u20-4-20",
+      "batch": 3,
+      "world_index": 19,
+      "stratum": "01100",
+      "hammer_mass_and_inertia_multiplier": 0.9953659248,
+      "effective_sliding_friction_multiplier": 1.0278819094,
+      "nail_offset_xyz_m": [
+        0.00441622,
+        -0.00220104525,
+        0.0020825113
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0171741316,
+        -0.0084480747,
+        0.0117484284,
+        -0.0107095488,
+        -0.0032173856,
+        0.0079407728
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0053541599,
+        -0.0026552746,
+        -0.0027821816,
+        0.0061664567,
+        0.0033835861,
+        0.003961913
+      ]
+    },
+    {
+      "case_id": "u20-4-21",
+      "batch": 3,
+      "world_index": 20,
+      "stratum": "11001",
+      "hammer_mass_and_inertia_multiplier": 1.0133264362,
+      "effective_sliding_friction_multiplier": 1.0997993442,
+      "nail_offset_xyz_m": [
+        0.001502321,
+        0.0021878475,
+        -0.0010387788
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0177256236,
+        -0.001244197,
+        0.0118448126,
+        0.0125315387,
+        -0.0140323854,
+        0.0098664272
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0066547123,
+        -0.0021133063,
+        0.0066149082,
+        -0.0099519785,
+        0.0053858301,
+        -0.0073521879
+      ]
+    },
+    {
+      "case_id": "u20-4-22",
+      "batch": 3,
+      "world_index": 21,
+      "stratum": "11111",
+      "hammer_mass_and_inertia_multiplier": 1.0334994147,
+      "effective_sliding_friction_multiplier": 1.023912139,
+      "nail_offset_xyz_m": [
+        0.003115151,
+        0.0029350505,
+        0.0049421303
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0102036393,
+        -0.0130738346,
+        0.0111585198,
+        -0.0098597303,
+        -0.0135013285,
+        -0.0197505683
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.004858504,
+        -0.0006992486,
+        -0.0084530654,
+        -0.0076769495,
+        -0.0092426616,
+        0.0084833763
+      ]
+    },
+    {
+      "case_id": "u20-4-23",
+      "batch": 3,
+      "world_index": 22,
+      "stratum": "10000",
+      "hammer_mass_and_inertia_multiplier": 1.0003579213,
+      "effective_sliding_friction_multiplier": 0.9566181149,
+      "nail_offset_xyz_m": [
+        0.00395124425,
+        -0.00105997325,
+        -0.0020954173
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0041103894,
+        -0.0012760148,
+        0.0057435497,
+        -0.0115635903,
+        -0.0005199986,
+        -0.0107530909
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0009723193,
+        -0.0067304616,
+        -0.0079729452,
+        0.0073661535,
+        -0.0061955154,
+        -0.003824781
+      ]
+    },
+    {
+      "case_id": "u20-4-24",
+      "batch": 3,
+      "world_index": 23,
+      "stratum": "00000",
+      "hammer_mass_and_inertia_multiplier": 0.9803324194,
+      "effective_sliding_friction_multiplier": 0.9980608943,
+      "nail_offset_xyz_m": [
+        -0.00096015425,
+        0.000402558,
+        -0.0002359108
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0169459275,
+        -0.0138938657,
+        -0.0134734773,
+        0.0127960594,
+        0.0048477185,
+        0.01131314
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0075136142,
+        0.0015074379,
+        0.0074708642,
+        -0.0051567364,
+        -0.0047057331,
+        -0.0076999338
+      ]
+    },
+    {
+      "case_id": "u20-4-25",
+      "batch": 3,
+      "world_index": 24,
+      "stratum": "11000",
+      "hammer_mass_and_inertia_multiplier": 1.0487363679,
+      "effective_sliding_friction_multiplier": 1.0453772219,
+      "nail_offset_xyz_m": [
+        -0.00031821675,
+        0.0011004495,
+        -0.0022480041
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0016243307,
+        -0.0067221026,
+        -0.0009417458,
+        0.008712821,
+        0.0076372145,
+        0.0096201307
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0016109457,
+        -0.0029955139,
+        0.0082869472,
+        -0.0070495957,
+        -0.0032726396,
+        -0.0014905102
+      ]
+    },
+    {
+      "case_id": "u20-4-26",
+      "batch": 3,
+      "world_index": 25,
+      "stratum": "11011",
+      "hammer_mass_and_inertia_multiplier": 1.0438621336,
+      "effective_sliding_friction_multiplier": 1.0048286559,
+      "nail_offset_xyz_m": [
+        -0.00138419175,
+        -0.00080521675,
+        -0.0021877782
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0040362798,
+        -0.0041257343,
+        -0.0193109223,
+        0.0086379489,
+        -0.0085086716,
+        0.0098183589
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0052245929,
+        -0.0071674196,
+        -0.0094459156,
+        0.0099671893,
+        -0.0099747109,
+        -0.0073193135
+      ]
+    },
+    {
+      "case_id": "u20-4-27",
+      "batch": 3,
+      "world_index": 26,
+      "stratum": "01111",
+      "hammer_mass_and_inertia_multiplier": 0.957781619,
+      "effective_sliding_friction_multiplier": 1.0949391321,
+      "nail_offset_xyz_m": [
+        0.00315589425,
+        -0.00046272725,
+        -0.0040402147
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0045886381,
+        -0.0181494442,
+        0.0198635679,
+        0.0184526987,
+        0.0151876998,
+        0.0092318419
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0042173458,
+        0.0011223282,
+        -0.0099409407,
+        -0.0066901043,
+        -0.0036545183,
+        -0.0061292085
+      ]
+    },
+    {
+      "case_id": "u20-4-28",
+      "batch": 3,
+      "world_index": 27,
+      "stratum": "11100",
+      "hammer_mass_and_inertia_multiplier": 1.0223418432,
+      "effective_sliding_friction_multiplier": 1.045731985,
+      "nail_offset_xyz_m": [
+        -0.00012271425,
+        0.004238365,
+        0.0015351908
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0153573478,
+        0.0056989256,
+        0.004068067,
+        0.0105550302,
+        0.009211442,
+        -0.004906729
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0001947654,
+        0.001232081,
+        0.0007557411,
+        0.0040577485,
+        -0.0083189046,
+        0.0076205724
+      ]
+    },
+    {
+      "case_id": "u20-4-29",
+      "batch": 3,
+      "world_index": 28,
+      "stratum": "01101",
+      "hammer_mass_and_inertia_multiplier": 0.9634732815,
+      "effective_sliding_friction_multiplier": 1.0925285552,
+      "nail_offset_xyz_m": [
+        -0.0012648185,
+        0.00403587175,
+        -0.0024282764
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0147977428,
+        -0.0132923239,
+        -0.0131429399,
+        -0.0144791941,
+        -0.0024919704,
+        -0.0032013966
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0044332365,
+        -0.0099082639,
+        0.0023266155,
+        0.0037897184,
+        -0.0041240943,
+        0.0050190285
+      ]
+    },
+    {
+      "case_id": "u20-4-30",
+      "batch": 3,
+      "world_index": 29,
+      "stratum": "10110",
+      "hammer_mass_and_inertia_multiplier": 1.0028966978,
+      "effective_sliding_friction_multiplier": 0.9074798672,
+      "nail_offset_xyz_m": [
+        -0.00270897375,
+        0.0004761735,
+        -0.0044358981
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        0.0071840278,
+        -0.0026669828,
+        -0.0112610471,
+        -0.015201669,
+        0.0188528979,
+        0.0027012787
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.0078936695,
+        0.0062974658,
+        -0.0077735695,
+        -0.0032657423,
+        -0.0022637996,
+        -0.0011998921
+      ]
+    },
+    {
+      "case_id": "u20-4-31",
+      "batch": 3,
+      "world_index": 30,
+      "stratum": "10101",
+      "hammer_mass_and_inertia_multiplier": 1.0215970903,
+      "effective_sliding_friction_multiplier": 0.9124578306,
+      "nail_offset_xyz_m": [
+        -0.0046181565,
+        0.00491918725,
+        -0.0010996133
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0035895553,
+        -0.0024783616,
+        -0.0069824096,
+        -0.0040938643,
+        -0.0137324274,
+        -0.0095961272
+      ],
+      "encoder_bias_j1_j6_rad": [
+        -0.0030795853,
+        0.0068078258,
+        0.0002353358,
+        -0.0066848211,
+        0.0022868096,
+        -0.0097016452
+      ]
+    },
+    {
+      "case_id": "u20-4-32",
+      "batch": 3,
+      "world_index": 31,
+      "stratum": "10111",
+      "hammer_mass_and_inertia_multiplier": 1.0468864683,
+      "effective_sliding_friction_multiplier": 0.9783471519,
+      "nail_offset_xyz_m": [
+        0.0046599215,
+        0.000441998,
+        0.0007682566
+      ],
+      "physical_start_offset_j1_j6_rad": [
+        -0.0198379169,
+        0.0057577043,
+        -0.0093104103,
+        0.017602712,
+        0.0121664128,
+        -0.0060604648
+      ],
+      "encoder_bias_j1_j6_rad": [
+        0.002895304,
+        0.0096059347,
+        0.0016849321,
+        -0.0013344135,
+        0.0086845149,
+        -0.0061250891
+      ]
+    }
+  ],
+  "parent_manifest": {
+    "file": "u20-all5-evaluation-v1.json",
+    "sha256": "1cee6f0459d8dee2eea57fe8fe5abb3df9b5c290f23cff9a85e71d61e1b06f13"
+  },
+  "nail_offset_max_abs_xyz_m": [
+    0.005,
+    0.005,
+    0.005
+  ],
+  "training_nail_offset_max_abs_xyz_m": [
+    0.002,
+    0.002,
+    0.005
+  ]
+}
